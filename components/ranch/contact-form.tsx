@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { brand } from "@/lib/ranch/content";
 function InquiryForm({ enabled }: { enabled: boolean }) {
   const params = useSearchParams();
-  const initial = interestOptions.some((o) => o.value === params.get("interest")) ? params.get("interest")! : "quarter";
+  const initial = interestOptions.some((o) => o.value === params.get("interest")) ? params.get("interest")! : "other";
   const [method, setMethod] = useState("email");
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
@@ -36,9 +36,9 @@ function InquiryForm({ enabled }: { enabled: boolean }) {
   }
   return (
     <>
-      <p className="notice">Ask about availability, beef shares or hay. This is an inquiry; no payment is collected and no beef is reserved.</p>
+      <p className="notice">Questions about the ranch, beef or hay? Send a note and we’ll get back to you.</p>
       <p>Prefer email? <a className="textLink" href={`mailto:${brand.email}`}>{brand.email}</a></p>
-      {!enabled && <p role="status">The online form is being connected. Please email the ranch directly.</p>}
+      {!enabled && <p role="status">Online inquiries are temporarily unavailable. Please email the ranch directly.</p>}
       <form className="inquiryForm" onSubmit={send} aria-busy={status === "sending"}>
         <fieldset disabled={!enabled || status === "sending" || status === "success"} className="inquiryFields">
         <div className="formTrap" aria-hidden="true">

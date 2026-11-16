@@ -1,3 +1,5 @@
+import { GroundBeefSelector } from "@/components/ranch/ground-beef-selector";
+import { InspectionBadge } from "@/components/ranch/beef-quality";
 import type { Metadata } from "next";
 import { Intro, FAQ } from "@/components/ranch/shared";
 import { BeefExplorer } from "@/components/ranch/beef-explorer";
@@ -11,14 +13,17 @@ export default function BeefPricing() {
   return (
     <main id="main">
       <Intro
-        eyebrow="Oregon beef · Quarter, half & full cow"
+        eyebrow="Oregon beef · Ground, patties & beef shares"
         title="Pay for the beef you take home."
       >
         <p>
           Our pricing is based on finished, packaged beef — the cuts
-          that fill your freezer. Explore your share below.
+          that fill your freezer. Explore ground beef, hamburger patties, or a quarter, half or whole share.
         </p>
       </Intro>
+      <div className="wrap pricingInspection"><InspectionBadge /><p>USDA-inspected beef.<br />Raised with care. Prepared for your table.</p></div>
+      <GroundBeefSelector />
+      <div className="wrap sectionHeading"><div><p className="eyebrow">Plan ahead. Stock your freezer.</p><h2>Quarter, half &amp; whole beef.</h2></div><p>Processed to order, with timing confirmed by our team.</p></div>
       <BeefExplorer />
       <section className="section wrap weightComparison">
         <div>

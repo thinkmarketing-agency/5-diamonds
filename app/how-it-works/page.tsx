@@ -15,8 +15,7 @@ export default function HowPage() {
         title="Good beef. A simple path home."
       >
         <p>
-          Here’s the planned journey. Reservation, processing and pickup details
-          will be confirmed before orders open.
+          Choose your beef, send your preferences and let our ranch team help with the details. No payment is collected through the request form.
         </p>
       </Intro>
       <section

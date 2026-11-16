@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header, Footer } from "@/components/ranch/navigation";
 import "./globals.css";
+import { BeefQuality } from "@/components/ranch/beef-quality";
 export const metadata: Metadata = {
   metadataBase: new URL("https://fivediamondsranches.com"),
   title: {
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon-32.png",
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  other: { "codex-preview": "development", "built-by": "Think Marketing" },
+  other: { "built-by": "Think Marketing" },
 };
 export default function RootLayout({
   children,
@@ -60,6 +61,7 @@ gtag('js', new Date());`,
         </a>
         <Header />
         {children}
+        <BeefQuality />
         <Footer />
       </body>
     </html>

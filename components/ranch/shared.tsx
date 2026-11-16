@@ -138,9 +138,9 @@ export function Callout() {
         <br />
         To your table.
       </h2>
-      <p>Have a question about beef or hay? Talk with the ranch.</p>
-      <Link href="/contact" className="button">
-        Ask about availability
+      <p>Choose your beef. Tell us your preferences. Plan your order with our ranch team.</p>
+      <Link href="/order" className="button">
+        Build Your Beef Order
       </Link>
     </section>
   );

@@ -3,7 +3,7 @@ export const inquirySchema = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(254).regex(/^[^\r\n]+$/),
   phone: z.string().trim().max(40),
-  interest: z.enum(["quarter", "half", "whole", "hay", "other"]),
+  interest: z.enum(["quarter", "half", "whole", "ground", "patties", "hay", "other"]),
   method: z.enum(["email", "phone", "text"]),
   message: z.string().trim().min(1).max(5000),
   website: z.string().max(200).default(""),

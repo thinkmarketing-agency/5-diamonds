@@ -2,9 +2,7 @@
 import { useState, useId, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Snowflake } from "lucide-react";
 import { packages, type PackageId } from "@/lib/ranch/content";
-import { recommendPackage, type FreezerSize } from "@/lib/ranch/recommendation";
 import { cowLabels, cowAssortment } from "@/lib/ranch/cow-shares";
 
 import { CowShare } from "./cow-share";
@@ -101,101 +99,14 @@ function Explorer() {
         <p className="smallCopy">Planning estimates, not guaranteed counts. Fractional cuts represent portion equivalents; the butcher will confirm the actual allocation, including specialty cuts and extras. Category ranges are approximate and may not add up to your estimated packaged weight.</p>
             </section>
             <div className="actions">
-              <Link className="button" href={`/contact?interest=${pkg.id}`}>
-                Ask about {cowLabels[pkg.id].toLowerCase()}
+              <Link className="button" href={`/order?interest=${pkg.id}`}>
+                Build my {cowLabels[pkg.id].toLowerCase()} order
               </Link>
             </div>
           </div>
         </div>
       </section>
-      <Recommendation
-        onChoose={(id) => {
-          selectPackage(id);
-          document
-            .querySelector(".beefSelector")
-            ?.scrollIntoView({ behavior: "smooth" });
-        }}
-      />
     </>
-  );
-}
-function Recommendation({ onChoose }: { onChoose: (id: PackageId) => void }) {
-  const [household, setHousehold] = useState(2);
-  const [frequency, setFrequency] = useState(2);
-  const [freezer, setFreezer] = useState<FreezerSize>("small");
-  const recommendation = recommendPackage(household, frequency, freezer);
-  const pkg = packages.find((p) => p.id === recommendation.id)!;
-  return (
-    <section className="recommendation">
-      <div className="wrap recommendationGrid">
-        <div>
-          <p className="eyebrow">Find your starting point</p>
-          <h2>
-            How much beef
-            <br />
-            do I need?
-          </h2>
-          <p className="recommendationIntro">
-            A few everyday details can help narrow it down.
-          </p>
-          <div className="recommendationControls">
-            <label>
-              Household size
-              <select
-                value={household}
-                onChange={(e) => setHousehold(Number(e.target.value))}
-              >
-                {[2, 3, 4, 5, 6].map((n) => (
-                  <option key={n} value={n}>
-                    {n === 6 ? "6+" : n} people
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              How often do you eat beef?
-              <select
-                value={frequency}
-                onChange={(e) => setFrequency(Number(e.target.value))}
-              >
-                <option value={1}>Occasionally</option>
-                <option value={2}>1–2 times a week</option>
-                <option value={3}>3–4 times a week</option>
-                <option value={4}>Frequently</option>
-              </select>
-            </label>
-            <label>
-              Available freezer space
-              <select
-                value={freezer}
-                onChange={(e) => setFreezer(e.target.value as FreezerSize)}
-              >
-                <option value="fridge">Refrigerator freezer</option>
-                <option value="small">Small chest freezer</option>
-                <option value="large">Large freezer</option>
-              </select>
-            </label>
-          </div>
-        </div>
-        <div className="recommendationResult" aria-live="polite">
-          <Snowflake size={32} strokeWidth={1} aria-hidden="true" />
-          <p className="eyebrow">Start by exploring</p>
-          <h3>{cowLabels[pkg.id]}</h3>
-          <p>{recommendation.reason}</p>
-          <button
-            type="button"
-            className="button"
-            onClick={() => onChoose(pkg.id)}
-          >
-            Explore {cowLabels[pkg.id].toLowerCase()}
-          </button>
-          <p className="smallCopy">
-            A planning guide only. Package weights and freezer estimates are
-            still being finalized.
-          </p>
-        </div>
-      </div>
-    </section>
   );
 }
 export function BeefExplorer() {

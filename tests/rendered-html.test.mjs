@@ -31,13 +31,21 @@ test("Next.js production serves all ranch pages and their local assets", { timeo
     }
     assert.ok(ready, `Production server did not start: ${output}`);
     const assets = new Set();
-    for (const route of ["/", "/beef-pricing", "/contact", "/how-it-works", "/our-ranch", "/standard"]) {
+    const internalLinks = new Set();
+    for (const route of ["/", "/beef-pricing", "/order", "/contact", "/how-it-works", "/our-ranch", "/standard"]) {
       const response = await fetch(`${base}${route}`, { signal: AbortSignal.timeout(10000) });
       assert.equal(response.status, 200, route);
       assert.match(response.headers.get("content-type"), /text\/html/);
       const html = await response.text();
       assert.match(html, /5 Diamonds Ranches/, route);
       assert.match(html, /<main\b/, route);
+      assert.match(html, /think-marketing-footer\.png/, `Footer logo on ${route}`);
+      assert.match(html, /https:\/\/thinkmarketingbend\.com/, `Footer credit on ${route}`);
+      assert.doesNotMatch(html, /local preview|Reservations are not open yet|7,000/, route);
+      for (const match of html.matchAll(/href="(\/[^"#]*)"/g)) {
+        const url = match[1].replaceAll("&amp;", "&");
+        if (!/\.(?:css|js|png|webp|svg|jpg|jpeg|ico)(?:\?|$)|^\/_next\//.test(url)) internalLinks.add(url);
+      }
       assert.doesNotMatch(html, /\/_vinext\//, route);
       for (const match of html.matchAll(/(?:src|href)="(\/[^"#]*)"/g)) {
         const url = match[1].replaceAll("&amp;", "&");
@@ -49,6 +57,7 @@ test("Next.js production serves all ranch pages and their local assets", { timeo
       const response = await fetch(`${base}${asset}`, { signal: AbortSignal.timeout(10000) });
       assert.equal(response.status, 200, asset);
     }
+    for (const url of internalLinks) assert.equal((await fetch(`${base}${url}`)).status, 200, `Internal link ${url}`);
     assert.equal((await fetch(`${base}/this-page-does-not-exist`)).status, 404);
   } finally {
     const exited = once(server, "exit");

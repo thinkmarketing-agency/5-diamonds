@@ -1,3 +1,4 @@
+import { InspectionBadge } from "@/components/ranch/beef-quality";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -33,7 +34,7 @@ export default function Home() {
             <em><span className="heroTaglinePhrase">Raised Free.</span>{" "}<span className="heroTaglinePhrase">Sold Fair.</span></em>
           </h1>
           <p className="heroDescription">
-            Open Pasture raised. Connected to your table.
+            Raised on open pasture. Connected to your table.
             <br />A better way to buy local beef.
           </p>
           <div className="actions">
@@ -44,7 +45,10 @@ export default function Home() {
               The 5 Diamonds Standard
             </Link>
           </div>
-          <div className="heroDiamonds heroDiamondsBottom"><Diamonds /></div>
+<div className="heroMarksRow">
+            <div className="heroDiamonds heroDiamondsBottom"><Diamonds /></div>
+            <InspectionBadge className="heroInspectionBadge" />
+          </div>
         </div>
         <div className="heroFoot wrap">
           <span>{brand.tagline}</span>
@@ -89,8 +93,7 @@ export default function Home() {
             <br />A family story.
           </h2>
           <p>
-            Beef, hay and family. Get to know the people and places behind 5
-            Diamonds Ranches, across our Oregon ranches.
+            For Brian Roby, five diamonds represent his wife and four daughters. Meet the family behind 5 Diamonds Ranches and the 5,500 Oregon acres where their cattle roam.
           </p>
           <Link className="textLink" href="/our-ranch">
             Meet the ranch

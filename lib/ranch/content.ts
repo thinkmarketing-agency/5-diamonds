@@ -64,22 +64,22 @@ export const principles = [
   {
     title: "Room to roam",
     short: "Pasture comes first.",
-    copy: "Open pasture is the cornerstone of 5 Diamonds Ranches. We raise our cattle across 7,000 Oregon acres, with room to roam and graze.",
+    copy: "The Roby family raises cattle across 5,500 acres in Crane and Central Point, Oregon. Open pasture gives them room to roam and graze, without feedlot-style confinement.",
   },
   {
     title: "Know your beef",
     short: "A connection to its source.",
-    copy: "Every cow is DNA tested and raised without antibiotics, and our beef is USDA inspected. It’s part of our commitment to bringing the finest beef to your table.",
+    copy: "Every animal is DNA tested. Our beef is USDA inspected and Certified Organic, from free-range cattle raised without antibiotics.",
   },
   {
     title: "Raised right",
     short: "Care in the everyday work.",
-    copy: "Good animal husbandry is a daily commitment. Our cattle are never confined or raised in feedlots. They live on open pasture, with attentive care at every stage.",
+    copy: "Our cattle live on open pasture. If an animal becomes ill and needs antibiotics, it receives treatment and is removed from the ranch’s beef program. Animal health comes first.",
   },
   {
     title: "Beef your way",
     short: "An offering you understand.",
-    copy: "Choose a quarter, half or full cow, explore finishing options, and make your order your own. Custom cuts are available to suit your preferred thickness and portion size.",
+    copy: "Choose ground beef, patties, or a quarter, half or whole share. Tell us your preferences; our team will confirm available cuts, thicknesses and packaging with the butcher.",
   },
   {
     title: "Fair by the pound",
@@ -95,7 +95,7 @@ export const ranchClaims = [
   },
   {
     id: "acres",
-    draft: "Approximately 7,000 acres",
+    draft: "Approximately 5,500 acres",
     status: "needs-owner-confirmation",
   },
   {
@@ -125,26 +125,11 @@ export const ranchClaims = [
   },
 ];
 export const steps = [
-  {
-    title: "Choose your beef",
-    copy: "Explore a quarter, half or whole and find the fit for your household.",
-  },
-  {
-    title: "Reserve it",
-    copy: "Reservation timing, deposits and payment details are coming soon.",
-  },
-  {
-    title: "Your beef is processed",
-    copy: "Butcher information, inspection details and processing timelines will be confirmed before ordering.",
-  },
-  {
-    title: "We package it",
-    copy: "Your order becomes finished, packaged cuts. Final cut selections and packaging details are coming soon.",
-  },
-  {
-    title: "Fill your freezer",
-    copy: "Pickup locations, delivery availability and service areas will be shared before reservations open.",
-  },
+  { title: "Choose your beef", copy: "Select ground beef, hamburger patties, or a quarter, half or whole beef share." },
+  { title: "Send your preferences", copy: "Use Build Your Beef Order to tell us your preferred blend or butcher preparation, requested quantity and timing. Sending a request does not reserve beef." },
+  { title: "Confirm the details", copy: "Our team will confirm availability, final pricing, processing charges, any other fees and payment arrangements before an order is agreed." },
+  { title: "Prepare your order", copy: "Ground beef and patties are generally in stock. Beef shares are processed to order, with cuts, packaging and timing confirmed with the butcher." },
+  { title: "Bring it home", copy: "We’ll confirm pickup arrangements, any delivery options and the expected timeframe directly with you." },
 ];
 export const faqs = [
   {
@@ -155,7 +140,7 @@ export const faqs = [
   {
     question: "Can I order beef today?",
     answer:
-      "Reservations are not open yet. Final package weights, deposits and fulfillment details will be confirmed before ordering.",
+      "You can submit a beef request through Build Your Beef Order or contact the ranch by email. Ground beef and patties are generally in stock; beef shares are processed to order. Our team confirms availability, pricing and fulfillment before an order is agreed.",
   },
   {
     question: "Which cuts will I receive?",
@@ -165,10 +150,12 @@ export const faqs = [
   {
     question: "How much freezer space will I need?",
     answer:
-      "Freezer requirements depend on your final packaged weight and how your freezer is arranged. Package-specific space estimates are coming soon; please confirm available space before reserving.",
+      "Freezer requirements depend on your final packaged weight and how your freezer is arranged. Our team can help you plan around your selected share. Confirm available space before finalizing your order.",
   },
 ];
 export const interestOptions = [
+  { value: "ground", label: "Ground beef" },
+  { value: "patties", label: "Hamburger patties" },
   ...packages.map((p) => ({ value: p.id, label: p.label })),
   { value: "hay", label: "Hay" },
   { value: "other", label: "Other" },

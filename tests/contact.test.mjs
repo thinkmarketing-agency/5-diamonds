@@ -52,3 +52,25 @@ test('contact delivery fails closed, rejects honeypot and preserves fixed recipi
     for (const key of keys) { if (old[key] === undefined) delete process.env[key]; else process.env[key] = old[key]; }
   }
 });
+
+test('ground beef and patties requests retain structured preferences in delivery', async () => {
+  const originalFetch = globalThis.fetch;
+  const oldKey = process.env.RESEND_API_KEY;
+  const oldFrom = process.env.CONTACT_FROM_EMAIL;
+  try {
+    process.env.RESEND_API_KEY = 'test-only';
+    process.env.CONTACT_FROM_EMAIL = 'test-only';
+    for (const interest of ['ground', 'patties', 'quarter', 'half', 'whole']) {
+      let sent;
+      globalThis.fetch = async (_, init) => { sent = JSON.parse(init.body); return Response.json({ id: 'mock-order' }); };
+      const message = 'BEEF ORDER REQUEST\nRequested quantity: 10 lb\nPreferences: Please guide me\nPreferred timing: Flexible';
+      assert.equal((await POST(request({ ...valid, interest, message }))).status, 200);
+      assert.match(sent.subject, new RegExp(interest));
+      assert.ok(sent.text.includes(message));
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (oldKey === undefined) delete process.env.RESEND_API_KEY; else process.env.RESEND_API_KEY = oldKey;
+    if (oldFrom === undefined) delete process.env.CONTACT_FROM_EMAIL; else process.env.CONTACT_FROM_EMAIL = oldFrom;
+  }
+});

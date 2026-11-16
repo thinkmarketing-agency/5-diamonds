@@ -930,57 +930,18 @@ dd {
   color: #715f49;
   margin-top: 25px;
 }
-.recommendation {
-  background: #e4d6bb;
-  color: var(--ink);
-  padding: 70px 0;
-}
-.recommendationGrid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 90px;
-}
-.recommendation .eyebrow {
-  color: #775231;
-}
-.recommendationIntro {
-  margin: 20px 0 25px;
-}
-.recommendationControls {
-  display: grid;
-  gap: 18px;
-}
-.recommendation label {
-  display: grid;
-  gap: 6px;
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-.recommendation select {
-  background: #f3e9d7;
-  color: var(--ink);
-  border: 1px solid #9c8a70;
-}
-.recommendationResult {
-  padding: 40px;
-  background: var(--ink);
-  color: var(--cream);
-  align-self: center;
-}
-.recommendationResult > .eyebrow {
-  color: var(--gold);
-  margin-top: 20px;
-}
-.recommendationResult h3 {
-  font-size: 3.5rem;
-  margin-bottom: 20px;
-}
-.recommendationResult .button {
-  margin-block: 26px;
-}
-.recommendationResult p {
-  max-width: 430px;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 .comparisonGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1123,9 +1084,7 @@ select {
   .shareVisual {
     padding: 28px;
   }
-  .recommendationGrid {
-    gap: 40px;
-  }
+
   .contactGrid {
     gap: 35px;
   }
@@ -1170,7 +1129,6 @@ select {
     font-size: 1.3rem;
   }
   .cutsLayout,
-  .recommendationGrid,
   .comparisonGrid,
   .contactGrid {
     grid-template-columns: 1fr;
@@ -1196,12 +1154,8 @@ select {
   .cutDetail {
     padding: 28px;
   }
-  .recommendation {
-    padding: 55px 0;
-  }
-  .recommendationResult {
-    padding: 30px;
-  }
+
+
   .standardBanner {
     display: block;
   }
@@ -1327,8 +1281,7 @@ select {
   .actions,
   .heroDescription,
   .introCopy,
-  .sectionHeading > p,
-  .recommendationResult p {
+  .sectionHeading > p {
     margin-inline: auto;
   }
   .heroFoot,
@@ -1440,3 +1393,150 @@ select {
 .radioChoices label { min-height: 44px; }
 .inquiryForm input, .inquiryForm select, .inquiryForm textarea { font-size: 16px; }
 .contactGrid > div { min-width: 0; }
+
+/* Guided beef request */
+.orderHero { padding: 88px 0; background: linear-gradient(90deg, #17241eea, #17241e66), url('/central-oregon-ranch.png') center/cover; color: var(--cream); }
+.orderHero h1 { max-width: 850px; }
+.orderHero p { max-width: 640px; }
+.orderLayout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); gap: 48px; align-items: start; }
+.orderSteps { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; list-style: none; gap: 12px; margin: 0 0 32px; }
+.orderSteps li { font-size: 13px; opacity: .6; border-bottom: 2px solid var(--line); padding-bottom: 16px; }
+.orderSteps li[aria-current] { opacity: 1; border-color: var(--gold); }
+.orderSteps span { display: block; font-size: 20px; margin-bottom: 8px; }
+.orderPanel { border: 1px solid var(--line); padding: 36px; background: var(--surface); }
+.productChoices { border: 0; padding: 0; display: grid; gap: 12px; margin: 24px 0; }
+.productChoice { display: flex; align-items: start; gap: 16px; border: 1px solid var(--line); padding: 20px; cursor: pointer; }
+.productChoice.selected { border-color: var(--gold); background: #ad8d5120; }
+.productChoice input { margin-top: 7px; accent-color: var(--gold); }
+.productChoice strong, .productChoice span span, .productChoice small { display: block; }
+.productChoice strong { font-size: 22px; }
+.productChoice small { margin-top: 8px; opacity: .75; }
+.orderActions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: 32px; }
+.orderActions button:only-child { margin-left: auto; }
+.orderSummary { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin: 32px 0; }
+.orderSummary dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.orderSummary dt { opacity: .7; }
+.orderExpectations { border-top: 1px solid var(--line); padding-top: 24px; }
+.orderAside { padding-top: 90px; }
+.orderAside h2 { font-size: 32px; }
+.orderAcknowledgment { display: flex !important; align-items: start; gap: 12px; }
+.orderAcknowledgment input { width: auto; margin-top: 6px; }
+.orderPanel .inquiryForm > fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 20px; min-width: 0; }
+.orderPanel h2:focus { outline: none; }
+.orderPanel button:disabled { opacity: .5; cursor: not-allowed; }
+@media(max-width: 800px) { .orderLayout { grid-template-columns: 1fr; gap: 24px; } .orderAside { padding-top: 0; } .orderPanel { padding: 24px 18px; } .orderHero { padding: 56px 0; } .orderSteps { gap: 8px; } .orderSteps li { font-size: 11px; } .orderSummary { grid-template-columns: 1fr; gap: 8px; } .orderSummary dd { margin-bottom: 12px; } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.orderPanel .orderAcknowledgment input { flex: 0 0 18px; width: 18px; height: 18px; padding: 0; appearance: auto; }
+
+/* Guided butcher preferences */
+.orderPanel .inquiryForm .cutGroup { display: block; border: 0; border-top: 1px solid var(--line); padding: 24px 0 0; margin: 8px 0; }
+.cutGroup legend { font-size: 19px; font-weight: 600; padding: 0 12px 0 0; }
+.cutOptions { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.orderPanel .inquiryForm .cutCheck { display: flex; align-items: flex-start; text-align: left; gap: 12px; border: 1px solid var(--line); padding: 14px 16px; cursor: pointer; }
+.orderPanel .inquiryForm .cutCheck:has(input:checked) { border-color: var(--gold); background: #ad8d5120; }
+.orderPanel .inquiryForm .cutCheck input { flex: 0 0 18px; width: 18px; height: 18px; padding: 0; margin: 4px 0 0; appearance: auto; accent-color: var(--gold); }
+.cutCheck small { display: block; margin-top: 6px; opacity: .75; }
+.cutDetails { display: grid; gap: 20px; }
+@media(max-width: 600px) { .cutOptions { display: grid; grid-template-columns: 1fr; } }
+
+/* Recurring beef quality message */
+.beefQuality { border-block: 1px solid var(--line); background: var(--surface); }
+.beefQualityInner { display: flex; align-items: center; justify-content: center; gap: 28px; padding-block: 32px; }
+.inspectionBadge { display: block; width: 90px; height: auto; flex-shrink: 0; }
+.beefQualityInner p { margin: 0 0 10px; }
+.beefQualityInner .eyebrow { color: var(--gold); }
+.carePolicy { max-width: 900px; }
+@media(max-width: 600px) { .beefQualityInner { flex-direction: column; text-align: center; gap: 18px; } .inspectionBadge { width: 76px; } }
+
+.heroInspectionBadge { width: 90px; margin-top: 28px; }
+.pricingInspection { display: flex; align-items: center; gap: 20px; padding-bottom: 32px; }
+.pricingInspection .inspectionBadge { width: 76px; }
+.pricingInspection p { margin: 0; }
+.orderInspectionBadge { float: right; width: 105px; margin: 0 0 20px 24px; }
+.standardBanner .inspectionBadge { width: 80px; margin: 0 24px 0 0; }
+@media(max-width: 600px) { .heroInspectionBadge { margin-inline: auto; width: 76px; } .orderInspectionBadge { float: none; width: 76px; margin: 0 auto 24px; } .pricingInspection { justify-content: center; } .standardBanner .inspectionBadge { margin: 0 auto 20px; } }
+
+/* Independent alignment keeps the diamonds centered on phones. */
+.heroMarksRow { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 50px; min-height: 48px; }
+.heroMarksRow .heroDiamondsBottom { margin: 0; }
+.heroMarksRow .heroInspectionBadge { width: 46px; height: auto; margin: 0; }
+@media(max-width: 640px) {
+  .heroMarksRow { justify-content: center; margin-top: 32.5px; min-height: 38px; }
+  .heroMarksRow .heroDiamonds .diamonds { font-size: clamp(22px, 6vw, 36px); gap: clamp(6px, 1.5vw, 10px); }
+  .heroMarksRow .heroInspectionBadge { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: clamp(22px, 6vw, 36px); margin: 0; }
+}
+
+/* Enlarge the badge visually without changing the hero row's layout. */
+.heroMarksRow .heroInspectionBadge { transform: scale(1.35); transform-origin: right center; }
+@media(max-width: 640px) {
+  .heroMarksRow .heroInspectionBadge { transform: translateY(-50%) scale(1.35); }
+}
+
+.groundBody { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-top: 0; }
+.pattyVisual { padding: 32px; align-self: center; text-align: center; }
+.pattyVisual svg { display: block; width: 100%; max-width: 320px; margin: auto; }
+.pattyBase { fill: #504435; }
+.pattyLean { fill: var(--gold); }
+.pattyOutline, .pattyOuter { fill: none; stroke: var(--cream); stroke-width: 2; }
+.pattyOuter { stroke-width: 1; stroke-dasharray: 3 5; opacity: .5; }
+.pattyPercent { fill: #211d16; font: bold 40px Georgia, serif; }
+.pattyLabel { fill: #211d16; font: 12px Arial, sans-serif; letter-spacing: 4px; }
+.groundDetails { padding: 36px; border-left: 1px solid var(--line); }
+.blendChoices { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px; }
+.blendChoices button { color: var(--cream); background: transparent; border: 1px solid var(--line); padding: 14px 18px; }
+.blendChoices button[aria-pressed="true"] { background: var(--gold); color: #211d16; border-color: var(--gold); }
+.blendChoices strong, .blendChoices span { display: block; }
+.blendChoices strong { font-size: 20px; }
+.groundPrice { display: grid; gap: 8px; margin-bottom: 16px; }
+.groundPrice strong { font: 48px Georgia, serif; }
+.groundPrice small { font: 18px Arial, sans-serif; }
+.groundDetails > .button { margin-top: 24px; }
+@media(max-width: 640px) { .groundBody { grid-template-columns: 1fr; } .groundDetails { border-left: 0; border-top: 1px solid var(--line); padding: 24px; } .blendChoices { justify-content: center; } .pattyVisual svg { max-width: 250px; } }
+
+.groundProductTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media(max-width: 640px) { .groundProductTabs button { padding: 18px 10px; font-size: 1.35rem; } }
+
+/* Roby family ranch story */
+.familyStory, .ranchLand, .ranchFair { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.familyStory { padding-block: 12px 64px; }
+.familyStory .diamonds { font-size: 30px; margin-top: 28px; }
+.familyStory p + p, .ranchLand p + p, .ranchFair p + p { margin-top: 20px; }
+.ranchStoryPage h2 { max-width: 700px; }
+.ranchStoryPage .eyebrow { margin-bottom: 16px; }
+.ranchLandscape .widePhoto { margin: 0; }
+.ranchCommitments { background: var(--surface); border-block: 1px solid var(--line); }
+.ranchCommitmentGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 42px; }
+.ranchCommitmentGrid article { padding-top: 24px; border-top: 1px solid var(--gold); }
+.ranchCommitmentGrid h3 { font-size: 27px; margin-bottom: 18px; }
+.ranchFair .textLink { display: inline-block; margin-top: 24px; }
+@media(max-width: 800px) { .familyStory, .ranchLand, .ranchFair, .ranchCommitmentGrid { grid-template-columns: 1fr; gap: 28px; } .familyStory { padding-bottom: 40px; } .ranchCommitmentGrid h3 { font-size: 25px; } }
+
+/* Consistent compact section rhythm and footer credit. */
+.section { padding-block: 56px; }
+.pageIntro { padding-block: 48px 28px; }
+.sectionHeading { margin-bottom: 24px; }
+.callout { padding-block: 52px; }
+.pricingNote { padding: 40px; }
+.pricingInspection { padding-bottom: 12px; }
+.groundSection { padding-top: 20px; padding-bottom: 40px; }
+.orderHero { padding-block: 52px; }
+.orderAside { padding-top: 72px; }
+.ranchPreview > div { padding: 44px; }
+.familyStory { padding-bottom: 40px; }
+.footer { padding-top: 36px; gap: 28px; }
+.footerBottom > .footerCredit { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 0; }
+.footerCreditLogo { width: 21px; height: 21px; object-fit: contain; flex-shrink: 0; }
+@media(max-width: 640px) {
+  .section { padding-block: 36px; }
+  .pageIntro { padding-block: 36px 22px; }
+  .groundSection { padding-top: 16px; padding-bottom: 30px; }
+  .callout { padding-block: 36px; }
+  .pricingNote { padding: 28px 22px; }
+  .orderHero { padding-block: 36px; }
+  .orderAside { padding-top: 0; }
+  .ranchPreview > div { padding: 30px 24px; }
+  .footerBottom { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .footerBottom > .footerCredit { margin-left: auto; font-size: 12px; }
+  .footerCreditLogo { width: 18px; height: 18px; }
+}

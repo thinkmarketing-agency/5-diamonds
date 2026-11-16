@@ -56,11 +56,11 @@ export function Header() {
           </Link>
         ))}
         <Link
-          href="/contact"
+          href="/order"
           className="button compact"
           onClick={() => setOpen(false)}
         >
-          Ask about availability
+          Build Your Beef Order
         </Link>
       </nav>
     </header>
@@ -74,7 +74,7 @@ export function Footer() {
           {brand.name}
         </Link>
         <p className="eyebrow">{brand.tagline}</p>
-        <p>Oregon beef. A direct connection.</p>
+        <p>USDA-inspected beef. Certified Organic.<br />Free range. Raised without antibiotics.</p>
       </div>
       <nav aria-label="Footer navigation">
         {navigation.map((n) => (
@@ -87,11 +87,13 @@ export function Footer() {
       <p className="footerBottom">
         © {new Date().getFullYear()} {brand.name}
         <a
+          className="footerCredit"
           href="https://thinkmarketingbend.com"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Built by Think Marketing
+          <span>Built by Think Marketing</span>
+          <Image unoptimized src="/think-marketing-footer.png" width={974} height={933} alt="" className="footerCreditLogo" />
         </a>
       </p>
     </footer>

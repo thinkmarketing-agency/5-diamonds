@@ -93,7 +93,7 @@ export default function Home() {
             <br />A family story.
           </h2>
           <p>
-            For Brian Roby, five diamonds represent his wife and four daughters. Meet the family behind 5 Diamonds Ranches and the 5,500 Oregon acres where their cattle roam.
+            For Brian Robey, five diamonds represent his wife and four daughters. Meet the family behind 5 Diamonds Ranches and the 5,500 Oregon acres where their cattle roam.
           </p>
           <Link className="textLink" href="/our-ranch">
             Meet the ranch

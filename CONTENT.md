@@ -50,9 +50,9 @@ Before publication: obtain current certificate, certifier name and certified bee
 
 Treatment policy supplied by owner: sick cattle receive needed antibiotics and are removed from the ranch; treated cattle do not supply the ranch's antibiotic-free beef offering. Do not imply that necessary treatment is withheld. Organic documentation remains pending; no organic seal added.
 
-## Roby family story — owner-confirmed November 15
+## Robey family story — owner-confirmed November 15
 
-Owner confirmed 5,500 total acres, Crane and Central Point locations, Brian Roby's name, family ownership, five diamonds representing his wife and four daughters, open pasture/no feedlot confinement, DNA testing of every animal, and treatment/removal policy. Ranch story and shared acreage copy updated accordingly. No daughters' names transcribed because handwriting is ambiguous. Existing pasture image retained; handwritten notes are source material, not ranch photography. Organic certificate remains outstanding. New handwritten share prices conflict with existing rates; this story update does not change pricing.
+Owner confirmed 5,500 total acres, Crane and Central Point locations, Brian Robey's name, family ownership, five diamonds representing his wife and four daughters, open pasture/no feedlot confinement, DNA testing of every animal, and treatment/removal policy. Ranch story and shared acreage copy updated accordingly. No daughters' names transcribed because handwriting is ambiguous. Existing pasture image retained; handwritten notes are source material, not ranch photography. Organic certificate remains outstanding. New handwritten share prices conflict with existing rates; this story update does not change pricing.
 
 ## Pre-push polish and verification
 

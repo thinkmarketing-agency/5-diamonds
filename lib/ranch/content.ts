@@ -64,7 +64,7 @@ export const principles = [
   {
     title: "Room to roam",
     short: "Pasture comes first.",
-    copy: "The Roby family raises cattle across 5,500 acres in Crane and Central Point, Oregon. Open pasture gives them room to roam and graze, without feedlot-style confinement.",
+    copy: "The Robey family raises cattle across 5,500 acres in Crane and Central Point, Oregon. Open pasture gives them room to roam and graze, without feedlot-style confinement.",
   },
   {
     title: "Know your beef",

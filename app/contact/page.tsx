@@ -47,7 +47,7 @@ export default function ContactPage() {
             <dd>
               Crane &amp; Central Point, Oregon.
               <br />
-              Family owned by the Roby family.
+              Family owned by the Robey family.
             </dd>
             <dt>Pickup & service areas</dt>
             <dd>Pickup and any delivery options are confirmed directly with your request.</dd>

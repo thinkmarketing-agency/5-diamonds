@@ -1497,7 +1497,7 @@ select {
 .groundProductTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media(max-width: 640px) { .groundProductTabs button { padding: 18px 10px; font-size: 1.35rem; } }
 
-/* Roby family ranch story */
+/* Robey family ranch story */
 .familyStory, .ranchLand, .ranchFair { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
 .familyStory { padding-block: 12px 64px; }
 .familyStory .diamonds { font-size: 30px; margin-top: 28px; }

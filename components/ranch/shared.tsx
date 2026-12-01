@@ -45,18 +45,20 @@ export function PackageCards() {
             <div>
               <dt>Price / packaged lb</dt>
               <dd>
-                {p.pricePerPound
-                  ? `$${p.pricePerPound.toFixed(2)}`
+                {`$${p.pricePerPound.toFixed(2)}`}
+              </dd>
+            </div>
+            <div>
+              <dt>Estimated beef cost</dt>
+              <dd>
+                {p.pounds
+                  ? `$${(p.pounds * p.pricePerPound).toFixed(2)}`
                   : "Coming soon"}
               </dd>
             </div>
             <div>
-              <dt>Estimated total</dt>
-              <dd>
-                {p.pounds && p.pricePerPound
-                  ? `$${(p.pounds * p.pricePerPound).toFixed(2)}`
-                  : "Coming soon"}
-              </dd>
+              <dt>Deposit</dt>
+              <dd>${p.deposit}</dd>
             </div>
             <div>
               <dt>Freezer space</dt>

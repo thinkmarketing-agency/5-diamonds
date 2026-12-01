@@ -56,23 +56,25 @@ function Explorer() {
               <div>
                 <dt>Price per packaged pound</dt>
                 <dd>
-                  {pkg.pricePerPound
-                    ? `$${pkg.pricePerPound.toFixed(2)}`
-                    : "Coming soon"}
+                  {`$${pkg.pricePerPound.toFixed(2)}`}
                 </dd>
               </div>
               <div>
-                <dt>Approximate total</dt>
+                <dt>Estimated beef cost</dt>
                 <dd>
-                  {pkg.pounds && pkg.pricePerPound
+                  {pkg.pounds
                     ? `$${(pkg.pounds * pkg.pricePerPound).toFixed(2)}`
                     : "Coming soon"}
                 </dd>
               </div>
+              <div>
+                <dt>Deposit</dt>
+                <dd>${pkg.deposit}</dd>
+              </div>
             </dl>
             <p className="smallCopy">
               Estimates use approximate packaged weights. Final weight, cut mix,
-              processing charges, any other fees and availability will be confirmed before ordering.
+              processing charges, any other fees and availability will be confirmed before ordering. The ranch team will follow up with deposit payment arrangements.
             </p>
             <section id="assortment" className="shareAssortment" aria-labelledby="assortment-title">
         <div className="sectionHeading">

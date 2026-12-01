@@ -24,8 +24,9 @@ export function HomeCowSelector() {
         <div className="homeCowDetails">
           <dl className="stats" aria-live="polite" aria-atomic="true" aria-label={cowLabels[pkg.id]}>
             <div><dt>Packaged pounds</dt><dd>{pkg.pounds ? `Approx. ${pkg.pounds} lb` : "To be confirmed"}</dd></div>
-            <div><dt>Price per packaged pound</dt><dd>{pkg.pricePerPound ? `${money(pkg.pricePerPound)}/lb` : "To be confirmed"}</dd></div>
-            <div><dt>Estimated total</dt><dd>{pkg.pounds && pkg.pricePerPound ? money(pkg.pounds * pkg.pricePerPound) : "To be confirmed"}</dd></div>
+            <div><dt>Price per packaged pound</dt><dd>{`${money(pkg.pricePerPound)}/lb`}</dd></div>
+            <div><dt>Estimated beef cost</dt><dd>{pkg.pounds ? money(pkg.pounds * pkg.pricePerPound) : "To be confirmed"}</dd></div>
+            <div><dt>Deposit</dt><dd>{money(pkg.deposit)}</dd></div>
           </dl>
           <Link className="textLink" href={`/beef-pricing?package=${pkg.id}`}>View {cowLabels[pkg.id].toLowerCase()} details</Link>
         </div>

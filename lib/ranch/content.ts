@@ -23,7 +23,8 @@ export const packages: {
   description: string;
   household: string;
   pounds: number | null;
-  pricePerPound: number | null;
+  pricePerPound: number;
+  deposit: number;
   freezer: string | null;
 }[] = [
   {
@@ -34,7 +35,8 @@ export const packages: {
     description: "A good place to begin.",
     household: "For smaller households or a first freezer order.",
     pounds: 115,
-    pricePerPound: 15,
+    pricePerPound: 14,
+    deposit: 100,
     freezer: null,
   },
   {
@@ -46,6 +48,7 @@ export const packages: {
     household: "For regular family meals and room to stock up.",
     pounds: 260,
     pricePerPound: 13,
+    deposit: 250,
     freezer: null,
   },
   {
@@ -56,7 +59,8 @@ export const packages: {
     description: "Think ahead. Fill the freezer.",
     household: "For frequent beef eaters, larger households or sharing.",
     pounds: 460,
-    pricePerPound: 10,
+    pricePerPound: 12,
+    deposit: 500,
     freezer: null,
   },
 ];
@@ -135,7 +139,11 @@ export const faqs = [
   {
     question: "What does packaged-weight pricing mean?",
     answer:
-      "It means pricing based on the finished, packaged beef you receive. Hanging weight is measured earlier, before the carcass is trimmed and cut. Those are different weights. Our rates are $15 per packaged pound for a quarter, $13 for a half and $10 for a whole. Processing charges and any other fees will be confirmed before ordering.",
+      "It means pricing based on the finished, packaged beef you receive. Hanging weight is measured earlier, before the carcass is trimmed and cut. Those are different weights. Processing charges and any other fees will be confirmed before ordering.",
+  },
+  {
+    question: "How much is the deposit for a beef share?",
+    answer: `Beef share deposits are ${packages.map(pkg => `$${pkg.deposit} for a ${pkg.id}`).join(", ")}. Send your order request and the ranch team will follow up with payment arrangements.`,
   },
   {
     question: "Can I order beef today?",

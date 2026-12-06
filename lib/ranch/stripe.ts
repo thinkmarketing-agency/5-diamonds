@@ -1,5 +1,5 @@
 import { packages } from "@/lib/ranch/content";
-import { validGroundBeefWeight } from "@/lib/ranch/ground-beef";
+import { validGroundProductWeight } from "@/lib/ranch/ground-beef";
 
 export function stripeTestKey() {
   const key = process.env.STRIPE_TEST_SECRET_KEY?.trim();
@@ -66,7 +66,7 @@ export function paidBeefOrder(session: CheckoutSession) {
   }
   if (details.order_type === "ground_beef_order" && String(session.amount_total) === details.total_cents) {
     const pounds = Number(details.pounds);
-    if (validGroundBeefWeight(pounds) && details.ground_beef_label) {
+    if (validGroundProductWeight(pounds) && details.ground_beef_label) {
       return { kind: "ground" as const, label: `${pounds} lb of ${details.ground_beef_label}`, amount };
     }
   }

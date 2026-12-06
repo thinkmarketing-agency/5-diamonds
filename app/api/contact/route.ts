@@ -1,3 +1,4 @@
+import { minimumGroundProductPounds, validGroundProductWeight } from "@/lib/ranch/ground-beef";
 import { inquirySchema, contactReady } from "@/lib/ranch/contact";
 import { brand } from "@/lib/ranch/content";
 export const runtime = "nodejs";
@@ -27,6 +28,12 @@ export async function POST(request: Request) {
   const result = inquirySchema.safeParse(body);
   if (!result.success) return json(400, "Check all fields. A message and valid reply details are required.");
   const data = result.data;
+  if (data.interest === "patties" && data.message.startsWith("BEEF ORDER REQUEST\n")) {
+    const legacyQuantity = /^(?:Requested quantity|Quantity): (\d+) lb$/m.exec(data.message)?.[1];
+    if (!validGroundProductWeight(data.pounds ?? Number(legacyQuantity))) {
+      return json(400, `Hamburger patty orders require at least ${minimumGroundProductPounds} whole pounds.`);
+    }
+  }
   if (data.website) return json(400, "We could not verify this inquiry. Please email us directly.");
   if (!contactReady()) return json(503, "The form is temporarily unavailable. Please email the ranch directly.");
   try {

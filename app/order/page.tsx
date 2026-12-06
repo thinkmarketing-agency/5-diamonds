@@ -18,7 +18,7 @@ export default function OrderPage() {
           <p>A few simple steps. Personalized service from our ranch team.<br />Choose your beef, tell us what matters, and we’ll work out the details together.</p>
         </div>
       </section>
-      <Suspense fallback={<p className="wrap">Loading your beef request…</p>}>
+      <Suspense fallback={<p className="wrap">Loading the order form…</p>}>
         <BeefOrder enabled={contactReady()} checkoutEnabled={checkoutEnabled} />
       </Suspense>
     </main>

@@ -12,7 +12,8 @@ function load(path, overrides = {}) {
   return compiled.exports;
 }
 const contact = load('../lib/ranch/contact.ts');
-const { POST } = load('../app/api/contact/route.ts', { '@/lib/ranch/contact': contact, '@/lib/ranch/content': { brand: { email: '5diamondranches@gmail.com' } } });
+const groundBeef = load('../lib/ranch/ground-beef.ts');
+const { POST } = load('../app/api/contact/route.ts', { '@/lib/ranch/contact': contact, '@/lib/ranch/ground-beef': groundBeef, '@/lib/ranch/content': { brand: { email: '5diamondranches@gmail.com' } } });
 const valid = { name: 'Test Visitor', email: 'visitor@example.com', phone: '', interest: 'hay', method: 'email', message: 'Test inquiry', website: '', requestId: '97bcaeda-5e39-4384-865a-a941758280ee' };
 const request = (body = valid, origin = 'https://www.fivediamondsranches.com') => new Request('https://www.fivediamondsranches.com/api/contact', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 test('validation rejects invalid replies, oversized messages and invalid interests', () => {
@@ -60,6 +61,11 @@ test('ground beef and patties requests retain structured preferences in delivery
   try {
     process.env.RESEND_API_KEY = 'test-only';
     process.env.CONTACT_FROM_EMAIL = 'test-only';
+    const pattyOrder = { ...valid, interest: 'patties', message: 'BEEF ORDER REQUEST\nQuantity: 4 lb' };
+    assert.equal((await POST(request({ ...pattyOrder, pounds: 4 }))).status, 400);
+    globalThis.fetch = async () => Response.json({ id: 'mock-order' });
+    assert.equal((await POST(request({ ...pattyOrder, pounds: 5, message: 'BEEF ORDER REQUEST\nQuantity: 5 lb' }))).status, 200);
+    assert.equal((await POST(request({ ...pattyOrder, pounds: 500, message: 'BEEF ORDER REQUEST\nQuantity: 500 lb' }))).status, 200);
     for (const interest of ['ground', 'patties', 'quarter', 'half', 'whole']) {
       let sent;
       globalThis.fetch = async (_, init) => { sent = JSON.parse(init.body); return Response.json({ id: 'mock-order' }); };

@@ -36,7 +36,7 @@ export const packages: {
     household: "For smaller households or a first freezer order.",
     pounds: 115,
     pricePerPound: 14,
-    deposit: 100,
+    deposit: 200,
     freezer: null,
   },
   {
@@ -48,7 +48,7 @@ export const packages: {
     household: "For regular family meals and room to stock up.",
     pounds: 260,
     pricePerPound: 13,
-    deposit: 250,
+    deposit: 350,
     freezer: null,
   },
   {
@@ -73,7 +73,7 @@ export const principles = [
   {
     title: "Know your beef",
     short: "A connection to its source.",
-    copy: "Every animal is DNA tested. Our beef is USDA inspected and Certified Organic, from free-range cattle raised without antibiotics.",
+    copy: "Every animal is DNA tested. Our USDA-inspected beef comes from free-range cattle raised without antibiotics.",
   },
   {
     title: "Raised right",
@@ -139,7 +139,7 @@ export const faqs = [
   {
     question: "What does packaged-weight pricing mean?",
     answer:
-      "It means pricing based on the finished, packaged beef you receive. Hanging weight is measured earlier, before the carcass is trimmed and cut. Those are different weights. Processing charges and any other fees will be confirmed before ordering.",
+      "It means pricing based on the finished, packaged beef you receive. Hanging weight is measured earlier, before the carcass is trimmed and cut. Those are different weights. The ranch will confirm processing charges and any other fees before the remaining balance is due.",
   },
   {
     question: "How much is the deposit for a beef share?",
@@ -148,12 +148,12 @@ export const faqs = [
   {
     question: "Can I order beef today?",
     answer:
-      "You can submit a beef request through Build Your Beef Order or contact the ranch by email. Ground beef and patties are generally in stock; beef shares are processed to order. Our team confirms availability, pricing and fulfillment before an order is agreed.",
+      "Use Build Your Beef Order to purchase ground beef, pay a deposit for a beef share, or request hamburger patties. Ground beef and patties are generally in stock. Beef shares are processed to order.",
   },
   {
     question: "Which cuts will I receive?",
     answer:
-      "Our whole-beef estimate includes steaks, roasts, ground beef, specialty cuts and extras. Counts and weights vary; the final assortment and smaller-share allocations will be confirmed before ordering.",
+      "Our whole-beef estimate includes steaks, roasts, ground beef, specialty cuts and extras. Counts and weights vary; the butcher will confirm cut and packaging options for your share.",
   },
   {
     question: "How much freezer space will I need?",

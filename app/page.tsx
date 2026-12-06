@@ -10,10 +10,21 @@ import {
 } from "@/components/ranch/shared";
 import { HomeCowSelector } from "@/components/ranch/home-cow-selector";
 import { brand } from "@/lib/ranch/content";
+import { siteOrigin } from "@/lib/ranch/site";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: brand.name,
+  url: `${siteOrigin}/`,
+  logo: `${siteOrigin}/brand-mark-clean.png`,
+  email: brand.email,
+};
+
 export default function Home() {
   return (
     <main id="main">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }} />
       <section className="hero">
         <Image
           unoptimized

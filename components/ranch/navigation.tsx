@@ -74,7 +74,7 @@ export function Footer() {
           {brand.name}
         </Link>
         <p className="eyebrow">{brand.tagline}</p>
-        <p>USDA-inspected beef. Certified Organic.<br />Free range. Raised without antibiotics.</p>
+        <p>USDA-inspected beef.<br />Free-range cattle. Raised without antibiotics.</p>
       </div>
       <nav aria-label="Footer navigation">
         {navigation.map((n) => (

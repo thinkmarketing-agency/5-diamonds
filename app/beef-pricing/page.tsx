@@ -6,7 +6,7 @@ import { BeefExplorer } from "@/components/ranch/beef-explorer";
 export const metadata: Metadata = {
   title: "Beef & Pricing",
   description:
-    "Explore quarter, half and whole Oregon beef. Compare shares, discover cuts and learn how packaged take-home weight pricing works.",
+    "Compare prices for Oregon ground beef, hamburger patties, and quarter, half, and whole beef shares. See estimated packaged weights and share deposits.",
   alternates: { canonical: "/beef-pricing" },
 };
 export default function BeefPricing() {
@@ -44,7 +44,7 @@ export default function BeefPricing() {
             <h3>Packaged weight</h3>
             <p>
               The finished cuts packed for your freezer. We calculate your beef cost using the actual packaged weight. Final weight,
-              processing charges and any other fees will be confirmed before ordering.
+              processing charges, and any other fees are confirmed before the remaining balance is due.
             </p>
           </article>
         </div>

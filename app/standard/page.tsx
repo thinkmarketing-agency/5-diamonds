@@ -27,7 +27,7 @@ export default function StandardPage() {
       <section className="wrap section standardPrinciples">
         <Standard full />
       </section>
-      <section className="wrap section carePolicy"><p className="eyebrow">Care without compromise</p><h2>Healthy cattle. Responsible care.</h2><p>The cattle in our beef program are free range and raised without antibiotics. When a sick animal needs antibiotic treatment, it receives the care it needs and is removed from the ranch. That animal does not return to our antibiotic-free beef program.</p><p>USDA inspection and organic certification describe different standards. Inspection concerns the beef processing system; organic certification covers production and handling requirements.</p></section>
+      <section className="wrap section carePolicy"><p className="eyebrow">Care without compromise</p><h2>Healthy cattle. Responsible care.</h2><p>The cattle in our beef program are free range and raised without antibiotics. When a sick animal needs antibiotic treatment, it receives the care it needs and is removed from the ranch. That animal does not return to our antibiotic-free beef program.</p><p>USDA inspection applies to beef processing. Our standards for pasture and animal care guide how we raise the cattle.</p></section>
       <Callout />
     </main>
   );

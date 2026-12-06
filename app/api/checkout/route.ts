@@ -1,4 +1,4 @@
-import { groundBeefOrder, groundBeefOrderLimits } from "@/lib/ranch/ground-beef";
+import { groundBeefOrder, minimumGroundProductPounds } from "@/lib/ranch/ground-beef";
 import { packages } from "@/lib/ranch/content";
 import { z } from "zod";
 import { stripeCheckout, stripeTestKey } from "@/lib/ranch/stripe";
@@ -53,8 +53,7 @@ export async function POST(request: Request) {
     pounds: 1,
   });
   if (!line) {
-    const { min, max } = groundBeefOrderLimits;
-    return failure(`Choose a ground beef blend and enter ${min}–${max} whole pounds.`, 400);
+    return failure(`Choose a ground beef blend and enter at least ${minimumGroundProductPounds} whole pounds.`, 400);
   }
 
   const unitCents = line.unitPrice * 100;

@@ -4,15 +4,15 @@ export const groundProducts = {
 };
 export type GroundProduct = keyof typeof groundProducts;
 
-export const groundBeefOrderLimits = { min: 5, max: 50 };
+export const minimumGroundProductPounds = 5;
 
-export function validGroundBeefWeight(pounds: number) {
-  return Number.isInteger(pounds) && pounds >= groundBeefOrderLimits.min && pounds <= groundBeefOrderLimits.max;
+export function validGroundProductWeight(pounds: number) {
+  return Number.isSafeInteger(pounds) && pounds >= minimumGroundProductPounds;
 }
 
 export function groundBeefOrder(lean: number, pounds: number) {
   const blend = groundProducts.ground.blends.find(blend => blend.lean === lean);
-  if (!blend || !validGroundBeefWeight(pounds)) return;
+  if (!blend || !validGroundProductWeight(pounds) || !Number.isSafeInteger(blend.price * 100 * pounds)) return;
   return {
     label: `${blend.lean}/${100 - blend.lean} Ground Beef`,
     unitPrice: blend.price,

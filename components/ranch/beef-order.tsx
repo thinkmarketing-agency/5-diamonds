@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { groundBeefOrder, groundBeefOrderLimits, groundProducts } from "@/lib/ranch/ground-beef";
+import { groundBeefOrder, minimumGroundProductPounds, groundProducts, validGroundProductWeight } from "@/lib/ranch/ground-beef";
 import { brand, packages } from "@/lib/ranch/content";
 const products = [
-  { id: "ground", name: "Ground beef", description: "Everyday meals, ranch beef.", timing: "Generally in stock; availability confirmed on request." },
-  { id: "patties", name: "Hamburger patties", description: "Made for your next cookout.", timing: "Generally in stock; availability confirmed on request." },
-  { id: "quarter", name: "Quarter beef", description: "A first step toward a stocked freezer.", timing: "Processed to order. Processing dates confirmed on request." },
-  { id: "half", name: "Half beef", description: "Plan ahead for family meals.", timing: "Processed to order. Processing dates confirmed on request." },
-  { id: "whole", name: "Whole beef", description: "Make room for the full share.", timing: "Processed to order. Processing dates confirmed on request." },
+  { id: "ground", name: "Ground beef", description: "Everyday meals, ranch beef.", timing: "Generally in stock." },
+  { id: "patties", name: "Hamburger patties", description: "Made for your next cookout.", timing: "Generally in stock." },
+  { id: "quarter", name: "Quarter beef", description: "A first step toward a stocked freezer.", timing: "Processed to order. The ranch will confirm processing dates." },
+  { id: "half", name: "Half beef", description: "Plan ahead for family meals.", timing: "Processed to order. The ranch will confirm processing dates." },
+  { id: "whole", name: "Whole beef", description: "Make room for the full share.", timing: "Processed to order. The ranch will confirm processing dates." },
 ];
 const yesNo = ["Yes", "No"];
 const cutGroups = [
@@ -53,8 +53,7 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
   const [lean, setLean] = useState(() => Number(params.get("lean")) || 80);
   const cancelled = params.get("checkout") === "cancelled";
   const [step, setStep] = useState(0);
-  const [quantity, setQuantity] = useState("");
-  const [groundPounds, setGroundPounds] = useState(() => params.get("pounds") || String(groundBeefOrderLimits.min));
+  const [quantity, setQuantity] = useState(() => params.get("pounds") || String(minimumGroundProductPounds));
   const [quantityError, setQuantityError] = useState("");
   const [preferences, setPreferences] = useState("");
   const [standard, setStandard] = useState(false);
@@ -85,7 +84,7 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
   const groundProduct = product === "ground" || product === "patties" ? groundProducts[product] : null;
   const blend = groundProduct?.blends.find(b => b.lean === lean) || groundProduct?.blends[0];
   const blendSummary = blend ? `${blend.lean}/${100 - blend.lean} — $${blend.price}/lb` : "";
-  const groundOrder = isGround && blend ? groundBeefOrder(blend.lean, Number(groundPounds)) : undefined;
+  const groundOrder = isGround && blend ? groundBeefOrder(blend.lean, Number(quantity)) : undefined;
   const cutSelections = cutGroups.flatMap(group => group.fields.flatMap(({ id, label }) => {
     const value = cuts[id];
     return value ? [{ label, value }] : [];
@@ -108,9 +107,12 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
     stepStart.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [step, sent]);
   function advance() {
+    if (step === 1 && !isShare && !validGroundProductWeight(Number(quantity))) {
+      setQuantityError(`Enter at least ${minimumGroundProductPounds} whole pounds.`);
+      return;
+    }
     if (step === 1 && isGround && !groundOrder) {
-      const { min, max } = groundBeefOrderLimits;
-      setQuantityError(`Enter a whole number of pounds from ${min} to ${max}.`);
+      setQuantityError("Please contact the ranch to arrange an order of that size.");
       return;
     }
     if (step === 1 && isShare && !standard) {
@@ -134,7 +136,7 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
     const details = [
       `Product: ${selected.name}`,
       share ? `Price: $${share.pricePerPound} per packaged pound` : `Blend: ${blendSummary}`,
-      share ? cutSummary : `Quantity: ${groundOrder ? groundOrder.pounds + " lb" : quantity.trim() || "To be confirmed"}`,
+      share ? cutSummary : `Quantity: ${Number(quantity)} lb`,
       `Preferences: ${preferences.trim() || "None provided"}`,
       `Preferred timing: ${timingSummary}`,
     ].join("\n");
@@ -154,6 +156,7 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
         },
       }),
       ...(groundOrder && blend && { lean: blend.lean, pounds: groundOrder.pounds }),
+      ...(product === "patties" && { pounds: Number(quantity) }),
     });
     if (attempt.current?.payload !== payload) attempt.current = { payload, id: crypto.randomUUID() };
     setStatus("sending"); setError("");
@@ -222,18 +225,17 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
   ))}
 </div>}
 {!standard && cutError && <p role="alert">{cutError}</p>}
-</>}{groundProduct && <label>Lean / fat blend<select value={blend?.lean} onChange={e => setLean(Number(e.target.value))}>{groundProduct.blends.map(b => <option value={b.lean} key={b.lean}>{b.lean}/{100 - b.lean} — ${b.price}/lb</option>)}</select></label>}{product === "patties" && <label>How much would you like? (optional)<input value={quantity} maxLength={200} onChange={e => setQuantity(e.target.value)} placeholder="For example: about 10 lb" /></label>}
-{isGround && <>
-  <label>Pounds of ground beef
-    <input type="number" inputMode="numeric" min={groundBeefOrderLimits.min} max={groundBeefOrderLimits.max}
-      step={1} value={groundPounds} aria-describedby="ground-weight-limit"
-      aria-invalid={Boolean(quantityError)} onChange={event => { setGroundPounds(event.target.value); setQuantityError(""); }} />
+</>}{groundProduct && <label>Lean / fat blend<select value={blend?.lean} onChange={e => setLean(Number(e.target.value))}>{groundProduct.blends.map(b => <option value={b.lean} key={b.lean}>{b.lean}/{100 - b.lean} — ${b.price}/lb</option>)}</select></label>}{!isShare && <>
+  <label>Pounds of {isGround ? "ground beef" : "hamburger patties"}
+    <input type="number" inputMode="numeric" min={minimumGroundProductPounds}
+      step={1} value={quantity} aria-describedby="ground-weight-limit"
+      aria-invalid={Boolean(quantityError)} onChange={event => { setQuantity(event.target.value); setQuantityError(""); }} />
   </label>
-  <p id="ground-weight-limit" className="smallCopy">{groundBeefOrderLimits.min}–{groundBeefOrderLimits.max} lb per order, in whole pounds.</p>
+  <p id="ground-weight-limit" className="smallCopy">{minimumGroundProductPounds} lb minimum, in whole pounds.</p>
   {quantityError && <p role="alert">{quantityError}</p>}
-  <p aria-live="polite">{groundOrder && <>Order total <strong>${groundOrder.total}</strong></>}</p>
-</>}<label>{isShare ? "Special instructions for the butcher (optional)" : "Packaging preferences or questions (optional)"}<textarea rows={5} value={preferences} maxLength={2000} onChange={e => setPreferences(e.target.value)} placeholder={isShare ? "How you cook, preferred portions, or anything you’d like to ask the butcher. Not sure? We’ll help." : "Tell us what would work for you, or ask our team for guidance."} /></label><fieldset className="cutGroup"><legend>When are you hoping to have your beef?</legend><div className="cutOptions"><label className="cutCheck"><input type="radio" name="timingChoice" checked={flexible} onChange={() => setFlexible(true)} /><span>I’m flexible</span></label><label className="cutCheck"><input type="radio" name="timingChoice" checked={!flexible} onChange={() => setFlexible(false)} /><span>I have a preferred timeframe</span></label></div>{!flexible && <label>Preferred date or timeframe<input value={timing} maxLength={200} onChange={e => setTiming(e.target.value)} placeholder="For example: early September" /></label>}<p className="smallCopy">Timing is a request. Availability and processing schedules will be confirmed before your order is agreed.</p></fieldset>{isShare && <p className="smallCopy">Our team will confirm preparation, packaging, and processing dates with the butcher.</p>}</div>}
-        {step === 2 && !usesCheckout && <><dl className="orderSummary"><dt>Your beef</dt><dd>{selected?.name}</dd><dt>Blend</dt><dd>{blendSummary}</dd><dt>Requested quantity</dt><dd>{quantity || "To be confirmed"}</dd><dt>Notes</dt><dd>{preferences || "None provided"}</dd><dt>Preferred timing</dt><dd>{timingSummary}</dd></dl><p>Our team will confirm package sizes, final quantity, total pricing, and pickup or delivery arrangements.</p></>}
+  {isGround && <p aria-live="polite">{groundOrder && <>Order total <strong>${groundOrder.total}</strong></>}</p>}
+</>}<label>{isShare ? "Special instructions for the butcher (optional)" : "Packaging preferences or questions (optional)"}<textarea rows={5} value={preferences} maxLength={2000} onChange={e => setPreferences(e.target.value)} placeholder={isShare ? "How you cook, preferred portions, or anything you’d like to ask the butcher. Not sure? We’ll help." : "Tell us what would work for you, or ask our team for guidance."} /></label><fieldset className="cutGroup"><legend>When are you hoping to have your beef?</legend><div className="cutOptions"><label className="cutCheck"><input type="radio" name="timingChoice" checked={flexible} onChange={() => setFlexible(true)} /><span>I’m flexible</span></label><label className="cutCheck"><input type="radio" name="timingChoice" checked={!flexible} onChange={() => setFlexible(false)} /><span>I have a preferred timeframe</span></label></div>{!flexible && <label>Preferred date or timeframe<input value={timing} maxLength={200} onChange={e => setTiming(e.target.value)} placeholder="For example: early September" /></label>}<p className="smallCopy">The ranch will confirm availability and timing with you.</p></fieldset>{isShare && <p className="smallCopy">Our team will confirm preparation, packaging, and processing dates with the butcher.</p>}</div>}
+        {step === 2 && !usesCheckout && <><dl className="orderSummary"><dt>Your beef</dt><dd>{selected?.name}</dd><dt>Blend</dt><dd>{blendSummary}</dd><dt>Requested quantity</dt><dd>{quantity} lb</dd><dt>Notes</dt><dd>{preferences || "None provided"}</dd><dt>Preferred timing</dt><dd>{timingSummary}</dd></dl><p>Our team will confirm package sizes, final quantity, total pricing, and pickup or delivery arrangements.</p></>}
         {step === 3 && <form className="inquiryForm" onSubmit={submit} aria-busy={status === "sending"}>{share ? <><dl className="orderSummary"><dt>Beef share</dt><dd>{share.label}</dd><dt>Price per packaged pound</dt><dd>${share.pricePerPound}</dd><dt>Butcher preferences</dt><dd className="orderReviewNotes">{cutSummary}</dd><dt>Special instructions</dt><dd className="orderReviewNotes">{preferences.trim() || "None provided"}</dd><dt>Preferred timing</dt><dd>{timingSummary}</dd><dt>Deposit due today</dt><dd>${share.deposit}</dd></dl><p>Your deposit goes toward the final balance. You’ll enter your contact, address, and payment details at Stripe Checkout.</p></> : groundOrder ? <>
           <dl className="orderSummary">
             <dt>Your beef</dt><dd>{groundOrder.label}</dd>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Header, Footer } from "@/components/ranch/navigation";
+import { siteOrigin } from "@/lib/ranch/site";
 import "./globals.css";
 import { BeefQuality } from "@/components/ranch/beef-quality";
 export const metadata: Metadata = {
-  metadataBase: new URL("https://fivediamondsranches.com"),
+  metadataBase: new URL(siteOrigin),
   title: {
     default: "5 Diamonds Ranches | Oregon Beef",
     template: "%s | 5 Diamonds Ranches",

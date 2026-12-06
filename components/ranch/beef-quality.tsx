@@ -6,6 +6,6 @@ export function InspectionBadge({ className = "" }: { className?: string }) {
 export function BeefQuality() {
   return <section className="beefQuality" aria-label="Our beef standards"><div className="wrap beefQualityInner">
     <InspectionBadge />
-    <div><p className="eyebrow">USDA-inspected beef · Certified Organic</p><p>Free-range cattle. Beef raised without antibiotics.</p><Link href="/standard" className="textLink">Learn about our raising practices</Link></div>
+    <div><p className="eyebrow">USDA-inspected beef</p><p>Free-range cattle. Beef raised without antibiotics.</p><Link href="/standard" className="textLink">Learn about our raising practices</Link></div>
   </div></section>;
 }

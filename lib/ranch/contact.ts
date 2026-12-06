@@ -8,6 +8,7 @@ export const inquirySchema = z.object({
   message: z.string().trim().min(1).max(5000),
   website: z.string().max(200).default(""),
   requestId: z.string().uuid(),
+  pounds: z.number().optional(),
 }).refine((v) => v.method === "email" || v.phone.replace(/\D/g, "").length >= 7, {
   path: ["phone"], message: "Enter a phone number for phone or text replies.",
 });

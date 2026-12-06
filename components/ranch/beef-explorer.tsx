@@ -74,7 +74,7 @@ function Explorer() {
             </dl>
             <p className="smallCopy">
               Estimates use approximate packaged weights. Final weight, cut mix,
-              processing charges, any other fees and availability will be confirmed before ordering. The ranch team will follow up with deposit payment arrangements.
+              and processing charges vary. Pay your deposit at checkout. The ranch will confirm availability, final packaged weight, any additional charges, and the remaining balance.
             </p>
             <section id="assortment" className="shareAssortment" aria-labelledby="assortment-title">
         <div className="sectionHeading">

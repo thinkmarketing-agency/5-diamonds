@@ -19,7 +19,7 @@ export default function ContactPage() {
         title="Have a question? Reach out."
       >
         <p>
-          Ask about the ranch, our beef or hay. We’re happy to help. Ready to plan a beef request? <Link className="textLink" href="/order">Build Your Beef Order</Link>.
+          Ask about the ranch, our beef or hay. We’re happy to help. Ready to order beef? <Link className="textLink" href="/order">Build Your Beef Order</Link>.
         </p>
       </Intro>
       <section className="wrap section contactGrid">
@@ -36,21 +36,17 @@ export default function ContactPage() {
           <dl>
             <dt>Email</dt>
             <dd>
-              {brand.email ? (
-                <a href={`mailto:${brand.email}`}>{brand.email}</a>
-              ) : (
-                "Contact details coming soon"
-              )}
+              <a href={`mailto:${brand.email}`}>{brand.email}</a>
             </dd>
             {brand.phone && <><dt>Phone</dt><dd><a href={`tel:${brand.phone}`}>{brand.phone}</a></dd></>}
             <dt>Ranch locations</dt>
             <dd>
               Crane &amp; Central Point, Oregon.
               <br />
-              Family owned by the Robey family.
+              Owned and operated by the Robey family.
             </dd>
             <dt>Pickup & service areas</dt>
-            <dd>Pickup and any delivery options are confirmed directly with your request.</dd>
+            <dd>The ranch will confirm pickup and any delivery options with you.</dd>
           </dl>
           <p className="eyebrow">{brand.tagline}</p>
         </aside>

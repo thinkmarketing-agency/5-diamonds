@@ -86,18 +86,19 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
   const blend = groundProduct?.blends.find(b => b.lean === lean) || groundProduct?.blends[0];
   const blendSummary = blend ? `${blend.lean}/${100 - blend.lean} — $${blend.price}/lb` : "";
   const groundOrder = isGround && blend ? groundBeefOrder(blend.lean, Number(groundPounds)) : undefined;
-  const cutSummary = isShare
-    ? standard
-      ? "Standard cuts and packaging — guidance requested"
-      : [
-          ...cutGroups.flatMap(group => group.fields.flatMap(({ id, label }) =>
-            cuts[id] ? [`${label}: ${cuts[id]}`] : [],
-          )),
-          cuts.stewMeat === "Yes" && stewWeight && `Stew meat quantity: ${stewWeight} lb`,
-          cuts.patties === "Yes" && `Patty quantity: ${pattyWeight} lb`,
-          cuts.patties === "Yes" && `Patty size: ${pattySize}`,
-        ].filter(Boolean).join("\n") || "No cut preferences specified"
-    : "";
+  const cutSelections = cutGroups.flatMap(group => group.fields.flatMap(({ id, label }) => {
+    const value = cuts[id];
+    return value ? [{ label, value }] : [];
+  }));
+  if (cuts.stewMeat === "Yes" && stewWeight) {
+    cutSelections.push({ label: "Stew meat quantity", value: `${stewWeight} lb` });
+  }
+  if (cuts.patties === "Yes") {
+    cutSelections.push({ label: "Patty quantity", value: `${pattyWeight} lb` }, { label: "Patty size", value: pattySize });
+  }
+  const cutSummary = standard
+    ? "Standard cuts and packaging — guidance requested"
+    : cutSelections.map(({ label, value }) => `${label}: ${value}`).join("\n") || "No cut preferences specified";
   const timingSummary = flexible ? "Flexible" : timing.trim() || "To be confirmed";
   const sent = status === "success";
   useEffect(() => {
@@ -142,6 +143,16 @@ export function BeefOrder({ enabled, checkoutEnabled }: { enabled: boolean; chec
       ...fields,
       interest: product,
       message,
+      ...(usesCheckout && {
+        orderDetails: {
+          timing: timingSummary,
+          instructions: preferences.trim(),
+          ...(share && {
+            preparation: standard ? "Standard cuts and packaging" : cutSelections.length ? "Custom cuts" : "No preferences specified",
+            cuts: standard ? [] : cutSelections,
+          }),
+        },
+      }),
       ...(groundOrder && blend && { lean: blend.lean, pounds: groundOrder.pounds }),
     });
     if (attempt.current?.payload !== payload) attempt.current = { payload, id: crypto.randomUUID() };

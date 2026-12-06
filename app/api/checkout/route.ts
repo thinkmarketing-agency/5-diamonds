@@ -7,12 +7,26 @@ const checkoutDetails = z.object({
   message: z.string().trim().min(1).max(5000),
   website: z.literal("").default(""),
   requestId: z.string().uuid(),
+  orderDetails: z.object({
+    timing: z.string().trim().min(1).max(200),
+    instructions: z.string().trim().max(2000),
+    preparation: z.enum(["Standard cuts and packaging", "Custom cuts", "No preferences specified"]).optional(),
+    cuts: z.array(z.object({
+      label: z.string().regex(/^[A-Za-z][A-Za-z ().-]{0,31}$/),
+      value: z.string().trim().min(1).max(120),
+    })).max(18).default([]),
+  }).optional(),
 });
 
 const checkoutSchema = z.union([
   checkoutDetails.extend({ interest: z.enum(["quarter", "half", "whole"]) }),
   checkoutDetails.extend({ interest: z.literal("ground"), lean: z.number(), pounds: z.number() }),
 ]);
+
+function checkoutPreview(text: string, limit: number) {
+  if (text.length <= limit) return text;
+  return text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + "…";
+}
 
 const failure = (error: string, status: number) => Response.json({ error }, { status });
 
@@ -80,13 +94,28 @@ export async function POST(request: Request) {
     params.set("metadata[deposit_cents]", totalCents);
     params.set("payment_intent_data[metadata][beef_share]", share.id);
   }
-  // Stripe metadata values have a 500-character limit. Leave room for Unicode.
+  // Keep the full order summary on the session for existing ranch email integrations.
   const characters = Array.from(order.message);
   for (let offset = 0; offset < characters.length; offset += 240) {
     const field = `order_notes_${offset / 240}`;
     const value = characters.slice(offset, offset + 240).join("");
     params.set(`metadata[${field}]`, value);
-    params.set(`payment_intent_data[metadata][${field}]`, value);
+  }
+
+  if (order.orderDetails) {
+    const { timing, instructions, preparation, cuts } = order.orderDetails;
+    const summary = [
+      ...(share && preparation ? [preparation, ...cuts.map(({ label, value }) => `${label}: ${value}`)] : []),
+      `Preferred timing: ${timing}`,
+      ...(instructions ? [`Special instructions: ${instructions}`] : []),
+    ].map(line => line.replace(/\s+/g, " ")).join(" · ");
+    const paymentDescription = `${line.label} · ${summary}`;
+    // Leave space for the payment title and keep unusually long notes off the compact summary.
+    params.set("line_items[0][price_data][product_data][description]", checkoutPreview(summary, 450));
+    params.set("payment_intent_data[description]", checkoutPreview(paymentDescription, 480));
+    if (summary.length > 450) {
+      params.set("custom_text[submit][message]", checkoutPreview(`Order details: ${summary}`, 1150));
+    }
   }
 
   try {

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     "shipping_address_collection[allowed_countries][0]": "US",
     "custom_text[shipping_address][message]": "The ranch will confirm pickup or delivery arrangements separately.",
     client_reference_id: order.requestId,
-    "payment_method_types[0]": "card",
+    "allowed_payment_method_types[0]": "card",
     "adaptive_pricing[enabled]": "false",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
@@ -55,14 +55,24 @@ export async function POST(request: Request) {
 
   try {
     const response = await stripeCheckout("", key, params, order.requestId);
-    if (response.ok) {
-      const session = await response.json();
-      if (session.livemode === false && typeof session.url === "string") {
-        const url = new URL(session.url);
-        if (url.origin === "https://checkout.stripe.com") return Response.json({ url: url.href });
-      }
+    const result = await response.json().catch(() => null);
+    if (response.ok && result?.livemode === false && typeof result.url === "string") {
+      const url = URL.parse(result.url);
+      if (url?.origin === "https://checkout.stripe.com") return Response.json({ url: url.href });
     }
-    console.error("Stripe Checkout session creation failed", { status: response.status, reference: order.requestId });
+    const stripeRequestId = response.headers.get("request-id");
+    console.error("Stripe Checkout session creation failed", {
+      status: response.status,
+      reference: order.requestId,
+      stripeRequestId,
+      stripeErrorType: result?.error?.type,
+      stripeErrorCode: result?.error?.code,
+      stripeParameter: result?.error?.param,
+      unexpectedSession: response.ok,
+    });
+    if (stripeRequestId && /^req_[A-Za-z0-9]+$/.test(stripeRequestId)) {
+      return failure(`We couldn’t open checkout. Your details are still here. Stripe reference: ${stripeRequestId}.`, 502);
+    }
   } catch {
     console.error("Stripe Checkout request failed", { reference: order.requestId });
   }

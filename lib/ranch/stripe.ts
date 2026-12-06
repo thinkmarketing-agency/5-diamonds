@@ -6,7 +6,10 @@ export function stripeTestKey() {
 }
 
 export function stripeCheckout(path: string, key: string, body?: URLSearchParams, requestId?: string) {
-  const headers = new Headers({ Authorization: `Bearer ${key}` });
+  const headers = new Headers({
+    Authorization: `Bearer ${key}`,
+    "Stripe-Version": "2026-11-18.endive",
+  });
   if (requestId) headers.set("Idempotency-Key", `beef-deposit/${requestId}`);
   return fetch(`https://api.stripe.com/v1/checkout/sessions${path}`, {
     method: body ? "POST" : "GET",

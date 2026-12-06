@@ -1,46 +1,70 @@
-import { NextRequest, NextResponse } from "next/server";
 import { packages } from "@/lib/ranch/content";
+import { inquirySchema } from "@/lib/ranch/contact";
 import { stripeCheckout, stripeTestKey } from "@/lib/ranch/stripe";
 
-export async function POST(request: NextRequest) {
-  const key = stripeTestKey();
-  if (!key) return new NextResponse("Test checkout is unavailable.", { status: 503 });
+const failure = (error: string, status: number) => Response.json({ error }, { status });
 
+export async function POST(request: Request) {
   const origin = request.headers.get("origin") ?? "";
   const source = URL.parse(origin);
   if (!source || source.origin !== origin || !["http:", "https:"].includes(source.protocol) ||
       source.host !== request.headers.get("host")) {
-    return new NextResponse("Invalid request origin.", { status: 403 });
+    return failure("Please start checkout from the order page.", 403);
   }
-  const form = await request.formData().catch(() => null);
-  const share = packages.find(({ id }) => id === form?.get("share"));
-  if (!share) return new NextResponse("Choose a beef share.", { status: 400 });
 
-  const orderUrl = `${origin}/order?interest=${share.id}`;
+  const key = stripeTestKey();
+  if (!key) return failure("Checkout is temporarily unavailable. Please try again later.", 503);
+
+  const body = await request.json().catch(() => null);
+  const result = inquirySchema.safeParse(body);
+  if (!result.success || result.data.website) return failure("Please check your contact details.", 400);
+  const order = result.data;
+  const share = packages.find(({ id }) => id === order.interest);
+  if (!share) return failure("Choose a beef share.", 400);
+
+  const deposit = String(share.deposit * 100);
   const params = new URLSearchParams({
     mode: "payment",
+    customer_email: order.email,
+    billing_address_collection: "required",
+    "shipping_address_collection[allowed_countries][0]": "US",
+    "custom_text[shipping_address][message]": "The ranch will confirm pickup or delivery arrangements separately.",
+    client_reference_id: order.requestId,
     "payment_method_types[0]": "card",
     "adaptive_pricing[enabled]": "false",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][unit_amount]": String(share.deposit * 100),
-    "line_items[0][price_data][product_data][name]": `5 Diamonds Ranches · ${share.label} test deposit`,
+    "line_items[0][price_data][unit_amount]": deposit,
+    "line_items[0][price_data][product_data][name]": `5 Diamonds Ranches · ${share.label} deposit`,
+    "payment_intent_data[metadata][beef_share]": share.id,
+    "payment_intent_data[metadata][order_reference]": order.requestId,
+    "metadata[order_type]": "beef_share_deposit",
     "metadata[beef_share]": share.id,
-    success_url: `${origin}/order/test-payment?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${orderUrl}&checkout=cancelled`,
+    "metadata[deposit_cents]": deposit,
+    "metadata[order_name]": order.name,
+    "metadata[reply_method]": order.method,
+    success_url: `${origin}/order/confirmation?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/order?interest=${share.id}&checkout=cancelled`,
   });
+  if (order.phone) params.set("metadata[order_phone]", order.phone);
+  // Stripe metadata values have a 500-character limit. Leave room for Unicode.
+  const characters = Array.from(order.message);
+  for (let offset = 0; offset < characters.length; offset += 240) {
+    params.set(`metadata[order_notes_${offset / 240}]`, characters.slice(offset, offset + 240).join(""));
+  }
 
   try {
-    const response = await stripeCheckout("", key, params);
+    const response = await stripeCheckout("", key, params, order.requestId);
     if (response.ok) {
       const session = await response.json();
       if (session.livemode === false && typeof session.url === "string") {
         const url = new URL(session.url);
-        if (url.origin === "https://checkout.stripe.com") return NextResponse.redirect(url, 303);
+        if (url.origin === "https://checkout.stripe.com") return Response.json({ url: url.href });
       }
     }
+    console.error("Stripe Checkout session creation failed", { status: response.status, reference: order.requestId });
   } catch {
-    // The order page provides a retry if Stripe is unreachable.
+    console.error("Stripe Checkout request failed", { reference: order.requestId });
   }
-  return NextResponse.redirect(`${orderUrl}&checkout=error`, 303);
+  return failure("We couldn’t open checkout. Your details are still here. Please try again.", 502);
 }

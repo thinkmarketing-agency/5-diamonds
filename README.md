@@ -146,8 +146,10 @@ The timeout defaults can be overridden for a controlled canary with `SITES_INSTA
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
 
-### Stripe test deposits
+### Public demo checkout
 
-Set `STRIPE_TEST_SECRET_KEY` in `.env.local` (or as a Sensitive variable in your Vercel Production environment for testing on the live site) with a key from your Stripe sandbox. Restart the dev server or redeploy the preview. Open `/order`, select a quarter, half or whole share, and continue to Review. Select **Test the deposit** and use Stripe's test card `4242 4242 4242 4242` with a future expiry and any three-digit CVC. Check the confirmation page and the payment in the Stripe sandbox. Use Stripe's back link to verify the cancellation path.
+Set `STRIPE_TEST_SECRET_KEY` to a Stripe sandbox secret key in Vercel Production and deploy. Only sandbox keys are accepted. Open `/order`, choose a beef share, add preferences, select **Continue to checkout**, enter contact details, and select **Pay deposit**. Stripe collects a full billing address and a U.S. shipping address before payment. Complete Stripe Checkout with `4242 4242 4242 4242`, a future expiration date, and any three-digit CVC. Verify the confirmation page and the payment in the Stripe sandbox.
 
-The checkout takes its amount from the ranch package catalog and accepts test keys only. A test payment does not send a ranch request or reserve inventory. Ground beef and patties use the request flow.
+To test ranch email delivery as well, register `https://www.fivediamondsranches.com/api/stripe/webhook` in the Stripe sandbox for `checkout.session.completed`. Set its signing secret as `STRIPE_TEST_WEBHOOK_SECRET` in Vercel Production and redeploy. The webhook uses the existing Resend settings and labels the email as a test deposit.
+
+The ranch notification includes the shipping address when Stripe supplies one. Pickup and delivery arrangements are confirmed separately.

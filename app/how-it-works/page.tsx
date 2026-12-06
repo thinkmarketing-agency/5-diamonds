@@ -15,7 +15,7 @@ export default function HowPage() {
         title="Good beef. A simple path home."
       >
         <p>
-          Choose your beef, send your preferences and let our ranch team help with the details. No payment is collected through the request form.
+          Choose your beef and share your preferences. Pay a deposit online for beef shares, or send the ranch a request for ground beef and patties.
         </p>
       </Intro>
       <section

@@ -1,6 +1,18 @@
+import { groundBeefOrder, groundBeefOrderLimits } from "@/lib/ranch/ground-beef";
 import { packages } from "@/lib/ranch/content";
-import { inquirySchema } from "@/lib/ranch/contact";
+import { z } from "zod";
 import { stripeCheckout, stripeTestKey } from "@/lib/ranch/stripe";
+
+const checkoutDetails = z.object({
+  message: z.string().trim().min(1).max(5000),
+  website: z.literal("").default(""),
+  requestId: z.string().uuid(),
+});
+
+const checkoutSchema = z.union([
+  checkoutDetails.extend({ interest: z.enum(["quarter", "half", "whole"]) }),
+  checkoutDetails.extend({ interest: z.literal("ground"), lean: z.number(), pounds: z.number() }),
+]);
 
 const failure = (error: string, status: number) => Response.json({ error }, { status });
 
@@ -16,37 +28,58 @@ export async function POST(request: Request) {
   if (!key) return failure("Checkout is temporarily unavailable. Please try again later.", 503);
 
   const body = await request.json().catch(() => null);
-  const result = inquirySchema.safeParse(body);
-  if (!result.success || result.data.website) return failure("Please check your contact details.", 400);
+  const result = checkoutSchema.safeParse(body);
+  if (!result.success) return failure("Please check your order details.", 400);
   const order = result.data;
+  const ground = order.interest === "ground" ? groundBeefOrder(order.lean, order.pounds) : undefined;
   const share = packages.find(({ id }) => id === order.interest);
-  if (!share) return failure("Choose a beef share.", 400);
+  const line = ground ?? (share && {
+    label: `5 Diamonds Ranches · ${share.label} deposit`,
+    unitPrice: share.deposit,
+    pounds: 1,
+  });
+  if (!line) {
+    const { min, max } = groundBeefOrderLimits;
+    return failure(`Choose a ground beef blend and enter ${min}–${max} whole pounds.`, 400);
+  }
 
-  const deposit = String(share.deposit * 100);
+  const unitCents = line.unitPrice * 100;
+  const totalCents = String(unitCents * line.pounds);
+  const cancelQuery = new URLSearchParams({ interest: order.interest, checkout: "cancelled" });
+  if (order.interest === "ground" && ground) {
+    cancelQuery.set("lean", String(order.lean));
+    cancelQuery.set("pounds", String(ground.pounds));
+  }
   const params = new URLSearchParams({
     mode: "payment",
-    customer_email: order.email,
+    customer_creation: "always",
+    "name_collection[individual][enabled]": "true",
     billing_address_collection: "required",
     "shipping_address_collection[allowed_countries][0]": "US",
     "custom_text[shipping_address][message]": "The ranch will confirm pickup or delivery arrangements separately.",
     client_reference_id: order.requestId,
     "allowed_payment_method_types[0]": "card",
     "adaptive_pricing[enabled]": "false",
-    "line_items[0][quantity]": "1",
+    "line_items[0][quantity]": String(line.pounds),
     "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][unit_amount]": deposit,
-    "line_items[0][price_data][product_data][name]": `5 Diamonds Ranches · ${share.label} deposit`,
-    "payment_intent_data[metadata][beef_share]": share.id,
+    "line_items[0][price_data][unit_amount]": String(unitCents),
+    "line_items[0][price_data][product_data][name]": line.label,
     "payment_intent_data[metadata][order_reference]": order.requestId,
-    "metadata[order_type]": "beef_share_deposit",
-    "metadata[beef_share]": share.id,
-    "metadata[deposit_cents]": deposit,
-    "metadata[order_name]": order.name,
-    "metadata[reply_method]": order.method,
+    "metadata[order_type]": ground ? "ground_beef_order" : "beef_share_deposit",
     success_url: `${origin}/order/confirmation?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/order?interest=${share.id}&checkout=cancelled`,
+    cancel_url: `${origin}/order?${cancelQuery}`,
   });
-  if (order.phone) params.set("metadata[order_phone]", order.phone);
+  if (ground) {
+    params.set("metadata[ground_beef_label]", ground.label);
+    params.set("metadata[pounds]", String(ground.pounds));
+    params.set("metadata[total_cents]", totalCents);
+    params.set("payment_intent_data[metadata][ground_beef_label]", ground.label);
+    params.set("payment_intent_data[metadata][pounds]", String(ground.pounds));
+  } else if (share) {
+    params.set("metadata[beef_share]", share.id);
+    params.set("metadata[deposit_cents]", totalCents);
+    params.set("payment_intent_data[metadata][beef_share]", share.id);
+  }
   // Stripe metadata values have a 500-character limit. Leave room for Unicode.
   const characters = Array.from(order.message);
   for (let offset = 0; offset < characters.length; offset += 240) {

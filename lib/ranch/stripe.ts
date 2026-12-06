@@ -1,4 +1,5 @@
 import { packages } from "@/lib/ranch/content";
+import { validGroundBeefWeight } from "@/lib/ranch/ground-beef";
 
 export function stripeTestKey() {
   const key = process.env.STRIPE_TEST_SECRET_KEY?.trim();
@@ -41,17 +42,32 @@ export type CheckoutSession = {
   currency: string;
   amount_total: number;
   customer_email?: string;
+  customer_details?: {
+    email?: string | null;
+    individual_name?: string | null;
+    name?: string | null;
+  } | null;
   collected_information?: { shipping_details?: ShippingDetails | null } | null;
   shipping_details?: ShippingDetails | null;
   metadata?: Record<string, string>;
 };
 
-export function paidDeposit(session: CheckoutSession) {
+export function paidBeefOrder(session: CheckoutSession) {
+  const details = session.metadata;
   if (session.livemode !== false || session.mode !== "payment" ||
       session.status !== "complete" || session.payment_status !== "paid" ||
-      session.currency !== "usd" || session.metadata?.order_type !== "beef_share_deposit") return;
-  const share = packages.find(share => share.id === session.metadata?.beef_share);
-  // The session's line item is fixed at creation. Catalog prices can change before payment.
-  if (share && Number.isSafeInteger(session.amount_total) && session.amount_total > 0 &&
-      String(session.amount_total) === session.metadata.deposit_cents) return share;
+      session.currency !== "usd" || !details ||
+      !Number.isSafeInteger(session.amount_total) || session.amount_total <= 0) return;
+  const amount = session.amount_total / 100;
+  // Match the price recorded at session creation, even if catalog prices change.
+  if (details.order_type === "beef_share_deposit" && String(session.amount_total) === details.deposit_cents) {
+    const share = packages.find(share => share.id === details.beef_share);
+    if (share) return { kind: "deposit" as const, label: share.label, amount };
+  }
+  if (details.order_type === "ground_beef_order" && String(session.amount_total) === details.total_cents) {
+    const pounds = Number(details.pounds);
+    if (validGroundBeefWeight(pounds) && details.ground_beef_label) {
+      return { kind: "ground" as const, label: `${pounds} lb of ${details.ground_beef_label}`, amount };
+    }
+  }
 }

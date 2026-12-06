@@ -5,7 +5,7 @@ import { BeefOrder } from "@/components/ranch/beef-order";
 import { contactReady } from "@/lib/ranch/contact";
 import { stripeTestKey } from "@/lib/ranch/stripe";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Build Your Beef Order", description: "Order a beef share with a deposit or request ground beef and patties from 5 Diamonds Ranches.", alternates: { canonical: "/order" } };
+export const metadata: Metadata = { title: "Build Your Beef Order", description: "Order ground beef, pay a beef-share deposit, or request hamburger patties from 5 Diamonds Ranches.", alternates: { canonical: "/order" } };
 export default function OrderPage() {
   const checkoutEnabled = Boolean(stripeTestKey());
   return (

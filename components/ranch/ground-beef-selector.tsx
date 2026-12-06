@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { pattyOutline } from "@/lib/ranch/patty-outline";
-import { groundProducts, type GroundProduct } from "@/lib/ranch/ground-beef";
+import { groundBeefOrderLimits, groundProducts, type GroundProduct } from "@/lib/ranch/ground-beef";
 export function GroundBeefSelector() {
   const [product, setProduct] = useState<GroundProduct>("ground");
   const [lean, setLean] = useState(80);
@@ -24,7 +24,7 @@ export function GroundBeefSelector() {
     <div className="packageTabs groundProductTabs" role="group" aria-label="Choose ground beef or patties">{(Object.keys(groundProducts) as GroundProduct[]).map(id => <button key={id} type="button" aria-pressed={product === id} aria-controls={panel} onClick={() => chooseProduct(id)}>{groundProducts[id].label}</button>)}</div>
     <div className="groundBody" id={panel}>
       <div className="pattyVisual"><svg viewBox="0 0 300 300" role="img" aria-label={`${blend.lean}% lean, ${100 - blend.lean}% fat patty illustration`}><defs><filter id={outlineFilter} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .918 0 0 0 0 .863 0 0 0 0 .765 -.3333 -.3333 -.3333 0 1" /></filter><clipPath id={silhouette}><path d={pattyOutline} /></clipPath></defs><svg x="26" y="33" width="248" height="234" viewBox="120 50 500 470"><g clipPath={`url(#${silhouette})`}><path d={pattyOutline} className="pattyBase" /><path d={wedge} className="pattyLean" /></g><image href="/burger-patty-outline-v2.png" width="735" height="568" filter={`url(#${outlineFilter})`} /></svg></svg></div>
-      <div className="groundDetails"><p className="eyebrow">{current.label}</p><h3>Choose your blend.</h3><div className="blendChoices" role="group" aria-label="Lean to fat ratio">{current.blends.map(b => <button type="button" key={b.lean} aria-pressed={blend.lean === b.lean} onClick={() => setLean(b.lean)}><strong>{b.lean}/{100 - b.lean}</strong><span>${b.price}/lb</span></button>)}</div><div className="groundPrice" aria-live="polite" aria-atomic="true"><span>{blend.lean}% lean / {100 - blend.lean}% fat</span><strong>${blend.price}<small> / lb</small></strong></div><p className="smallCopy">Price per pound. Package sizes, final quantity and availability are confirmed with your request.</p><Link className="button" href={`/order?interest=${product}&lean=${blend.lean}`}>Request {current.label.toLowerCase()}</Link></div>
+      <div className="groundDetails"><p className="eyebrow">{current.label}</p><h3>Choose your blend.</h3><div className="blendChoices" role="group" aria-label="Lean to fat ratio">{current.blends.map(b => <button type="button" key={b.lean} aria-pressed={blend.lean === b.lean} onClick={() => setLean(b.lean)}><strong>{b.lean}/{100 - b.lean}</strong><span>${b.price}/lb</span></button>)}</div><div className="groundPrice" aria-live="polite" aria-atomic="true"><span>{blend.lean}% lean / {100 - blend.lean}% fat</span><strong>${blend.price}<small> / lb</small></strong></div><p className="smallCopy">{product === "ground" ? `Order ${groundBeefOrderLimits.min}–${groundBeefOrderLimits.max} lb at checkout.` : "Price per pound. Package sizes, final quantity and availability are confirmed with your request."}</p><Link className="button" href={`/order?interest=${product}&lean=${blend.lean}`}>{product === "ground" ? "Order ground beef" : "Request hamburger patties"}</Link></div>
     </div>
   </section>;
 }

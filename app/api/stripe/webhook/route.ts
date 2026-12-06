@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { brand } from "@/lib/ranch/content";
 import { contactReady } from "@/lib/ranch/contact";
-import { paidDeposit, stripeTestKey, type CheckoutSession } from "@/lib/ranch/stripe";
+import { paidBeefOrder, stripeTestKey, type CheckoutSession } from "@/lib/ranch/stripe";
 
 export const runtime = "nodejs";
 
@@ -26,14 +26,16 @@ export async function POST(request: Request) {
   const event = JSON.parse(raw);
   if (event.type !== "checkout.session.completed") return new Response(null, { status: 204 });
   const session: CheckoutSession = event.data.object;
-  const share = paidDeposit(session);
-  if (!share || !session.metadata) return new Response(null, { status: 204 });
+  const order = paidBeefOrder(session);
+  if (!order || !session.metadata) return new Response(null, { status: 204 });
 
   const notes: string[] = [];
   for (let index = 0; session.metadata[`order_notes_${index}`] !== undefined; index++) {
     notes.push(session.metadata[`order_notes_${index}`]);
   }
-  const email = session.customer_email;
+  const email = session.customer_details?.email ?? session.customer_email;
+  const name = session.customer_details?.individual_name ?? session.customer_details?.name ??
+    session.metadata.order_name ?? "Not provided";
   const shipping = session.collected_information?.shipping_details ?? session.shipping_details;
   const address = shipping?.address;
   const shippingLines = address ? [
@@ -57,14 +59,14 @@ export async function POST(request: Request) {
         from: process.env.CONTACT_FROM_EMAIL,
         to: [brand.email],
         reply_to: email,
-        subject: `Test beef deposit: ${share.label}`,
+        subject: `Test beef ${order.kind === "deposit" ? "deposit" : "order"}: ${order.label}`,
         text: [
-          `Stripe recorded a test $${session.amount_total / 100} deposit for ${share.label}.`,
+          `Stripe recorded a test $${order.amount} ${order.kind === "deposit" ? "deposit" : "payment"} for ${order.label}.`,
           `Checkout reference: ${session.id}`,
-          `Name: ${session.metadata.order_name}`,
+          `Name: ${name}`,
           `Email: ${email ?? "Not provided"}`,
-          `Phone: ${session.metadata.order_phone || "Not provided"}`,
-          `Preferred reply: ${session.metadata.reply_method}`,
+          ...(session.metadata.order_phone ? [`Phone: ${session.metadata.order_phone}`] : []),
+          `Preferred reply: ${session.metadata.reply_method ?? "email"}`,
           "",
           ...shippingLines,
           notes.join(""),

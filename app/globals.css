@@ -1542,3 +1542,6 @@ select {
   .footerBottom > .footerCredit { margin-left: auto; font-size: 12px; }
   .footerCreditLogo { width: 18px; height: 18px; }
 }
+
+.orderStepStart { scroll-margin-top: 16px; }
+.orderReviewNotes { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -15,7 +15,7 @@ export default function HowPage() {
         title="Good beef. A simple path home."
       >
         <p>
-          Choose your beef and share your preferences. Pay a deposit online for beef shares, or send the ranch a request for ground beef and patties.
+          Choose your beef and share your preferences. Buy ground beef online, pay a deposit for a beef share, or send the ranch a request for hamburger patties.
         </p>
       </Intro>
       <section

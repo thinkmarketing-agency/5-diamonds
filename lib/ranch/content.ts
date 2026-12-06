@@ -130,7 +130,7 @@ export const ranchClaims = [
 ];
 export const steps = [
   { title: "Choose your beef", copy: "Select ground beef, hamburger patties, or a quarter, half or whole beef share." },
-  { title: "Send your preferences", copy: "Use Build Your Beef Order to tell us your preferred blend or butcher preparation, requested quantity and timing. Beef shares require a deposit at checkout." },
+  { title: "Send your preferences", copy: "Use Build Your Beef Order to tell us your preferred blend or butcher preparation, requested quantity and timing. Buy ground beef at checkout or pay a deposit for a beef share." },
   { title: "Confirm the details", copy: "Our team will confirm availability, final pricing, processing charges, any other fees and the remaining balance." },
   { title: "Prepare your order", copy: "Ground beef and patties are generally in stock. Beef shares are processed to order, with cuts, packaging and timing confirmed with the butcher." },
   { title: "Bring it home", copy: "We’ll confirm pickup arrangements, any delivery options and the expected timeframe directly with you." },

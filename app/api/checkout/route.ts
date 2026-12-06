@@ -104,17 +104,22 @@ export async function POST(request: Request) {
 
   if (order.orderDetails) {
     const { timing, instructions, preparation, cuts } = order.orderDetails;
-    const summary = [
-      ...(share && preparation ? [preparation, ...cuts.map(({ label, value }) => `${label}: ${value}`)] : []),
-      `Preferred timing: ${timing}`,
-      ...(instructions ? [`Special instructions: ${instructions}`] : []),
-    ].map(line => line.replace(/\s+/g, " ")).join(" · ");
-    const paymentDescription = `${line.label} · ${summary}`;
-    // Leave space for the payment title and keep unusually long notes off the compact summary.
-    params.set("line_items[0][price_data][product_data][description]", checkoutPreview(summary, 450));
-    params.set("payment_intent_data[description]", checkoutPreview(paymentDescription, 480));
-    if (summary.length > 450) {
-      params.set("custom_text[submit][message]", checkoutPreview(`Order details: ${summary}`, 1150));
+    const orderTiming = `Preferred timing: ${timing.replace(/\s+/g, " ")}`;
+    const preparationSummary = share && preparation ? preparation : "";
+    const itemSummary = [preparationSummary, orderTiming].filter(Boolean).join(" · ");
+    const cutLines = share ? cuts.map(({ label, value }) => `${label}: ${value.replace(/\s+/g, " ")}`) : [];
+    const detailLines = [
+      preparationSummary,
+      orderTiming,
+      ...cutLines,
+      ...(instructions ? ["", "Special instructions", instructions] : []),
+    ];
+    if (!preparationSummary) detailLines.shift();
+
+    params.set("line_items[0][price_data][product_data][description]", checkoutPreview(itemSummary, 115));
+    params.set("payment_intent_data[description]", checkoutPreview(detailLines.join("\n"), 480));
+    if (cutLines.length || instructions) {
+      params.set("custom_text[submit][message]", checkoutPreview(["Order details", ...detailLines].join("\n"), 1150));
     }
   }
 

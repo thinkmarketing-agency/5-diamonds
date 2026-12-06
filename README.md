@@ -145,3 +145,9 @@ The timeout defaults can be overridden for a controlled canary with `SITES_INSTA
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+### Stripe test deposits
+
+Set `STRIPE_TEST_SECRET_KEY` in `.env.local` (or as a Sensitive variable in your Vercel Production environment for testing on the live site) with a key from your Stripe sandbox. Restart the dev server or redeploy the preview. Open `/order`, select a quarter, half or whole share, and continue to Review. Select **Test the deposit** and use Stripe's test card `4242 4242 4242 4242` with a future expiry and any three-digit CVC. Check the confirmation page and the payment in the Stripe sandbox. Use Stripe's back link to verify the cancellation path.
+
+The checkout takes its amount from the ranch package catalog and accepts test keys only. A test payment does not send a ranch request or reserve inventory. Ground beef and patties use the request flow.

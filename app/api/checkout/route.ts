@@ -83,7 +83,10 @@ export async function POST(request: Request) {
   // Stripe metadata values have a 500-character limit. Leave room for Unicode.
   const characters = Array.from(order.message);
   for (let offset = 0; offset < characters.length; offset += 240) {
-    params.set(`metadata[order_notes_${offset / 240}]`, characters.slice(offset, offset + 240).join(""));
+    const field = `order_notes_${offset / 240}`;
+    const value = characters.slice(offset, offset + 240).join("");
+    params.set(`metadata[${field}]`, value);
+    params.set(`payment_intent_data[metadata][${field}]`, value);
   }
 
   try {

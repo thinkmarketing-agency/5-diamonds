@@ -150,6 +150,6 @@ The timeout defaults can be overridden for a controlled canary with `SITES_INSTA
 
 Set `STRIPE_TEST_SECRET_KEY` to a Stripe sandbox secret key in Vercel Production and deploy. Only sandbox keys are accepted. Open `/order`, choose a beef share, add preferences, select **Review my order**, and select **Pay deposit**. Stripe collects the buyer’s name, email, full billing address, and U.S. shipping address before payment. Complete Stripe Checkout with `4242 4242 4242 4242`, a future expiration date, and any three-digit CVC. Verify the confirmation page and the payment in the Stripe sandbox.
 
-To test ranch email delivery as well, register `https://www.fivediamondsranches.com/api/stripe/webhook` in the Stripe sandbox for `checkout.session.completed`. Set its signing secret as `STRIPE_TEST_WEBHOOK_SECRET` in Vercel Production and redeploy. The webhook uses the existing Resend settings and labels the email as a test deposit.
+After a successful test payment, open the payment in Stripe’s sandbox and view **Metadata** for the order details. Checkout passes the butcher selections, special instructions, and preferred timing as numbered `order_notes` fields. Stripe collects the buyer’s contact and address details and links the Customer to the payment. This workflow only needs `STRIPE_TEST_SECRET_KEY`.
 
-The ranch notification includes the shipping address when Stripe supplies one. Pickup and delivery arrangements are confirmed separately.
+The ranch email webhook is optional. Leave `STRIPE_TEST_WEBHOOK_SECRET` unset for a Stripe-only handoff.

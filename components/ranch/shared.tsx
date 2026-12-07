@@ -115,13 +115,14 @@ export function PricingNote() {
     </section>
   );
 }
-export function FAQ() {
+export function FAQ({ firstQuestion }: { firstQuestion?: (typeof faqs)[number] }) {
+  const questions = firstQuestion ? [firstQuestion, ...faqs] : faqs;
   return (
     <section className="section wrap narrow">
       <p className="eyebrow">Good questions. Straight answers.</p>
       <h2>A little more to know.</h2>
       <div className="faq">
-        {faqs.map((f) => (
+        {questions.map((f) => (
           <details key={f.question}>
             <summary>{f.question}</summary>
             <p>{f.answer}</p>

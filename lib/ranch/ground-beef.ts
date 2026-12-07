@@ -10,11 +10,11 @@ export function validGroundProductWeight(pounds: number) {
   return Number.isSafeInteger(pounds) && pounds >= minimumGroundProductPounds;
 }
 
-export function groundBeefOrder(lean: number, pounds: number) {
-  const blend = groundProducts.ground.blends.find(blend => blend.lean === lean);
+export function groundProductOrder(product: GroundProduct, lean: number, pounds: number) {
+  const blend = groundProducts[product].blends.find(blend => blend.lean === lean);
   if (!blend || !validGroundProductWeight(pounds) || !Number.isSafeInteger(blend.price * 100 * pounds)) return;
   return {
-    label: `${blend.lean}/${100 - blend.lean} Ground Beef`,
+    label: `${blend.lean}/${100 - blend.lean} ${product === "ground" ? "Ground Beef" : "Hamburger Patties"}`,
     unitPrice: blend.price,
     pounds,
     total: blend.price * pounds,

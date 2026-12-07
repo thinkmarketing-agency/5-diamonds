@@ -958,6 +958,9 @@ dd {
 .comparisonGrid p {
   color: var(--muted);
 }
+.weightComparison + .section {
+  padding-top: 0;
+}
 .standardBanner {
   display: flex;
   justify-content: space-between;

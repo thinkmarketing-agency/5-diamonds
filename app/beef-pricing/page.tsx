@@ -25,31 +25,33 @@ export default function BeefPricing() {
       <GroundBeefSelector />
       <div className="wrap sectionHeading"><div><p className="eyebrow">Plan ahead. Stock your freezer.</p><h2>Quarter, half &amp; whole beef.</h2></div><p>Processed to order, with timing confirmed by our team.</p></div>
       <BeefExplorer />
-      <section className="section wrap weightComparison">
-        <div>
-          <p className="eyebrow">Two weights. One important difference.</p>
-          <h2>Know what your pound means.</h2>
-        </div>
+      <section className="section wrap weightComparison" aria-labelledby="weight-comparison-heading">
+        <h2 id="weight-comparison-heading">Packaged weight vs. hanging weight</h2>
         <div className="comparisonGrid">
           <article>
-            <span className="eyebrow">Earlier in the process</span>
-            <h3>Hanging weight</h3>
+            <span className="eyebrow">How 5 Diamonds prices beef</span>
+            <h3>Packaged weight</h3>
             <p>
-              The carcass weight before cutting and trimming. It is not the
-              weight of the finished packages you receive.
+              We price your beef by the pound using the finished cuts you take
+              home. We confirm your final packaged weight and any processing
+              charges or other fees before the remaining balance is due.
             </p>
           </article>
           <article>
-            <span className="eyebrow">Our pricing basis</span>
-            <h3>Packaged weight</h3>
+            <span className="eyebrow">How some other sellers price beef</span>
+            <h3>Hanging weight</h3>
             <p>
-              The finished cuts packed for your freezer. We calculate your beef cost using the actual packaged weight. Final weight,
-              processing charges, and any other fees are confirmed before the remaining balance is due.
+              The seller charges by the weight of the carcass before cutting,
+              trimming, and packaging. The finished cuts you take home weigh
+              less, and processing may be billed separately.
             </p>
           </article>
         </div>
       </section>
-      <FAQ />
+      <FAQ firstQuestion={{
+        question: "How do I compare hanging-weight and packaged-weight prices?",
+        answer: "Divide each quote’s total, including processing and fees, by the estimated pounds of beef you’ll take home. That gives you a price per take-home pound for each quote.",
+      }} />
     </main>
   );
 }

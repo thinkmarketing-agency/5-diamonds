@@ -64,10 +64,12 @@ export function paidBeefOrder(session: CheckoutSession) {
     const share = packages.find(share => share.id === details.beef_share);
     if (share) return { kind: "deposit" as const, label: share.label, amount };
   }
-  if (details.order_type === "ground_beef_order" && String(session.amount_total) === details.total_cents) {
+  if ((details.order_type === "ground_product_order" || details.order_type === "ground_beef_order") &&
+      String(session.amount_total) === details.total_cents) {
     const pounds = Number(details.pounds);
-    if (validGroundProductWeight(pounds) && details.ground_beef_label) {
-      return { kind: "ground" as const, label: `${pounds} lb of ${details.ground_beef_label}`, amount };
+    const label = details.ground_product_label ?? details.ground_beef_label;
+    if (validGroundProductWeight(pounds) && label) {
+      return { kind: "ground" as const, label: `${pounds} lb of ${label}`, amount };
     }
   }
 }

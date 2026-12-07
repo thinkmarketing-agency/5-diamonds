@@ -1,4 +1,4 @@
-import { groundBeefOrder, minimumGroundProductPounds } from "@/lib/ranch/ground-beef";
+import { groundProductOrder, minimumGroundProductPounds } from "@/lib/ranch/ground-beef";
 import { packages } from "@/lib/ranch/content";
 import { z } from "zod";
 import { stripeCheckout, stripeTestKey } from "@/lib/ranch/stripe";
@@ -20,7 +20,7 @@ const checkoutDetails = z.object({
 
 const checkoutSchema = z.union([
   checkoutDetails.extend({ interest: z.enum(["quarter", "half", "whole"]) }),
-  checkoutDetails.extend({ interest: z.literal("ground"), lean: z.number(), pounds: z.number() }),
+  checkoutDetails.extend({ interest: z.enum(["ground", "patties"]), lean: z.number(), pounds: z.number() }),
 ]);
 
 function checkoutPreview(text: string, limit: number) {
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   const result = checkoutSchema.safeParse(body);
   if (!result.success) return failure("Please check your order details.", 400);
   const order = result.data;
-  const ground = order.interest === "ground" ? groundBeefOrder(order.lean, order.pounds) : undefined;
+  const ground = "lean" in order ? groundProductOrder(order.interest, order.lean, order.pounds) : undefined;
   const share = packages.find(({ id }) => id === order.interest);
   const line = ground ?? (share && {
     label: `5 Diamonds Ranches · ${share.label} deposit`,
@@ -53,13 +53,13 @@ export async function POST(request: Request) {
     pounds: 1,
   });
   if (!line) {
-    return failure(`Choose a ground beef blend and enter at least ${minimumGroundProductPounds} whole pounds.`, 400);
+    return failure(`Choose a blend and enter at least ${minimumGroundProductPounds} whole pounds.`, 400);
   }
 
   const unitCents = line.unitPrice * 100;
   const totalCents = String(unitCents * line.pounds);
   const cancelQuery = new URLSearchParams({ interest: order.interest, checkout: "cancelled" });
-  if (order.interest === "ground" && ground) {
+  if ("lean" in order && ground) {
     cancelQuery.set("lean", String(order.lean));
     cancelQuery.set("pounds", String(ground.pounds));
   }
@@ -78,15 +78,15 @@ export async function POST(request: Request) {
     "line_items[0][price_data][unit_amount]": String(unitCents),
     "line_items[0][price_data][product_data][name]": line.label,
     "payment_intent_data[metadata][order_reference]": order.requestId,
-    "metadata[order_type]": ground ? "ground_beef_order" : "beef_share_deposit",
+    "metadata[order_type]": ground ? "ground_product_order" : "beef_share_deposit",
     success_url: `${origin}/order/confirmation?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/order?${cancelQuery}`,
   });
   if (ground) {
-    params.set("metadata[ground_beef_label]", ground.label);
+    params.set("metadata[ground_product_label]", ground.label);
     params.set("metadata[pounds]", String(ground.pounds));
     params.set("metadata[total_cents]", totalCents);
-    params.set("payment_intent_data[metadata][ground_beef_label]", ground.label);
+    params.set("payment_intent_data[metadata][ground_product_label]", ground.label);
     params.set("payment_intent_data[metadata][pounds]", String(ground.pounds));
   } else if (share) {
     params.set("metadata[beef_share]", share.id);

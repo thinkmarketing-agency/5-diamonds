@@ -52,8 +52,8 @@ export default function Home() {
             <Link href="/beef-pricing" className="button">
               View beef & pricing
             </Link>
-            <Link href="/standard" className="button outline">
-              The 5 Diamonds Standard
+            <Link href="/order" className="button outline">
+              Order Beef
             </Link>
           </div>
 <div className="heroMarksRow">

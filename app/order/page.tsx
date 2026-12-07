@@ -2,10 +2,9 @@ import { InspectionBadge } from "@/components/ranch/beef-quality";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BeefOrder } from "@/components/ranch/beef-order";
-import { contactReady } from "@/lib/ranch/contact";
 import { stripeTestKey } from "@/lib/ranch/stripe";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Build Your Beef Order", description: "Order ground beef, pay a beef-share deposit, or request hamburger patties from 5 Diamonds Ranches.", alternates: { canonical: "/order" } };
+export const metadata: Metadata = { title: "Build Your Beef Order", description: "Order ground beef and hamburger patties, or pay a beef-share deposit online with 5 Diamonds Ranches.", alternates: { canonical: "/order" } };
 export default function OrderPage() {
   const checkoutEnabled = Boolean(stripeTestKey());
   return (
@@ -19,7 +18,7 @@ export default function OrderPage() {
         </div>
       </section>
       <Suspense fallback={<p className="wrap">Loading the order form…</p>}>
-        <BeefOrder enabled={contactReady()} checkoutEnabled={checkoutEnabled} />
+        <BeefOrder checkoutEnabled={checkoutEnabled} />
       </Suspense>
     </main>
   );

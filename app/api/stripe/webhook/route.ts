@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { brand } from "@/lib/ranch/content";
 import { contactReady } from "@/lib/ranch/contact";
-import { paidBeefOrder, stripeTestKey, type CheckoutSession } from "@/lib/ranch/stripe";
+import { paidBeefOrder, stripeConfig, type CheckoutSession } from "@/lib/ranch/stripe";
 
 export const runtime = "nodejs";
 
@@ -15,18 +15,21 @@ function validSignature(raw: string, header: string, secret: string) {
 }
 
 export async function POST(request: Request) {
-  const key = stripeTestKey();
-  const secret = process.env.STRIPE_TEST_WEBHOOK_SECRET?.trim();
-  if (!key || !secret || !contactReady()) return new Response(null, { status: 503 });
+  const configs = [stripeConfig(true), stripeConfig(false)];
+  if (!configs.some(config => config?.webhookSecret) || !contactReady()) {
+    return new Response(null, { status: 503 });
+  }
 
   const raw = await request.text();
-  if (!validSignature(raw, request.headers.get("stripe-signature") ?? "", secret)) {
+  const signature = request.headers.get("stripe-signature") ?? "";
+  const config = configs.find(config => config?.webhookSecret && validSignature(raw, signature, config.webhookSecret));
+  if (!config) {
     return new Response(null, { status: 400 });
   }
   const event = JSON.parse(raw);
   if (event.type !== "checkout.session.completed") return new Response(null, { status: 204 });
   const session: CheckoutSession = event.data.object;
-  const order = paidBeefOrder(session);
+  const order = paidBeefOrder(session, config.livemode);
   if (!order || !session.metadata) return new Response(null, { status: 204 });
 
   const notes: string[] = [];
@@ -59,9 +62,9 @@ export async function POST(request: Request) {
         from: process.env.CONTACT_FROM_EMAIL,
         to: [brand.email],
         reply_to: email,
-        subject: `Test beef ${order.kind === "deposit" ? "deposit" : "order"}: ${order.label}`,
+        subject: `${config.livemode ? "Beef" : "Test beef"} ${order.kind === "deposit" ? "deposit" : "order"}: ${order.label}`,
         text: [
-          `Stripe recorded a test $${order.amount} ${order.kind === "deposit" ? "deposit" : "payment"} for ${order.label}.`,
+          `Stripe recorded a ${config.livemode ? "" : "test "}$${order.amount} ${order.kind === "deposit" ? "deposit" : "payment"} for ${order.label}.`,
           `Checkout reference: ${session.id}`,
           `Name: ${name}`,
           `Email: ${email ?? "Not provided"}`,

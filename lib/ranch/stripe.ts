@@ -1,9 +1,12 @@
 import { packages } from "@/lib/ranch/content";
 import { validGroundProductWeight } from "@/lib/ranch/ground-beef";
 
-export function stripeTestKey() {
-  const key = process.env.STRIPE_TEST_SECRET_KEY?.trim();
-  return key && /^(sk|rk)_test_[A-Za-z0-9]+$/.test(key) ? key : undefined;
+export function stripeConfig(livemode = Boolean(process.env.STRIPE_LIVE_SECRET_KEY?.trim())) {
+  const mode = livemode ? "live" : "test";
+  const key = (livemode ? process.env.STRIPE_LIVE_SECRET_KEY : process.env.STRIPE_TEST_SECRET_KEY)?.trim();
+  if (!key || !/^(sk|rk)_(live|test)_[A-Za-z0-9]+$/.test(key) || key.split("_")[1] !== mode) return;
+  const webhookSecret = (livemode ? process.env.STRIPE_LIVE_WEBHOOK_SECRET : process.env.STRIPE_TEST_WEBHOOK_SECRET)?.trim();
+  return { key, livemode, webhookSecret };
 }
 
 export function stripeCheckout(path: string, key: string, body?: URLSearchParams, requestId?: string) {
@@ -52,9 +55,9 @@ export type CheckoutSession = {
   metadata?: Record<string, string>;
 };
 
-export function paidBeefOrder(session: CheckoutSession) {
+export function paidBeefOrder(session: CheckoutSession, livemode: boolean) {
   const details = session.metadata;
-  if (session.livemode !== false || session.mode !== "payment" ||
+  if (session.livemode !== livemode || session.mode !== "payment" ||
       session.status !== "complete" || session.payment_status !== "paid" ||
       session.currency !== "usd" || !details ||
       !Number.isSafeInteger(session.amount_total) || session.amount_total <= 0) return;

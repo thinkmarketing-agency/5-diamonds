@@ -2,11 +2,11 @@ import { InspectionBadge } from "@/components/ranch/beef-quality";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BeefOrder } from "@/components/ranch/beef-order";
-import { stripeTestKey } from "@/lib/ranch/stripe";
+import { stripeConfig } from "@/lib/ranch/stripe";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Build Your Beef Order", description: "Order ground beef and hamburger patties, or pay a beef-share deposit online with 5 Diamonds Ranches.", alternates: { canonical: "/order" } };
 export default function OrderPage() {
-  const checkoutEnabled = Boolean(stripeTestKey());
+  const checkoutEnabled = Boolean(stripeConfig());
   return (
     <main id="main">
       <section className="orderHero">

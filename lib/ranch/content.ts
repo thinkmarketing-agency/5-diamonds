@@ -15,6 +15,7 @@ export const navigation = [
   { href: "/contact", label: "Contact" },
 ];
 export type PackageId = "quarter" | "half" | "whole";
+const beefSharePricePerPound = 12.50;
 export const packages: {
   id: PackageId;
   label: string;
@@ -35,7 +36,7 @@ export const packages: {
     description: "A good place to begin.",
     household: "For smaller households or a first freezer order.",
     pounds: 115,
-    pricePerPound: 14,
+    pricePerPound: beefSharePricePerPound,
     deposit: 200,
     freezer: null,
   },
@@ -47,7 +48,7 @@ export const packages: {
     description: "Make beef part of the routine.",
     household: "For regular family meals and room to stock up.",
     pounds: 260,
-    pricePerPound: 13,
+    pricePerPound: beefSharePricePerPound,
     deposit: 350,
     freezer: null,
   },
@@ -59,7 +60,7 @@ export const packages: {
     description: "Think ahead. Fill the freezer.",
     household: "For frequent beef eaters, larger households or sharing.",
     pounds: 460,
-    pricePerPound: 12,
+    pricePerPound: beefSharePricePerPound,
     deposit: 500,
     freezer: null,
   },

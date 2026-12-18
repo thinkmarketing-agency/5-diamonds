@@ -148,8 +148,10 @@ The timeout defaults can be overridden for a controlled canary with `SITES_INSTA
 
 ### Public demo checkout
 
-Set `STRIPE_TEST_SECRET_KEY` to a Stripe sandbox secret key in Vercel Production and deploy. Only sandbox keys are accepted. Open `/order`, choose a beef share, add preferences, select **Review my order**, and select **Pay deposit**. Stripe collects the buyer’s name, email, full billing address, and U.S. shipping address before payment. Complete Stripe Checkout with `4242 4242 4242 4242`, a future expiration date, and any three-digit CVC. Verify the confirmation page and the payment in the Stripe sandbox.
+To rehearse checkout, set `STRIPE_TEST_SECRET_KEY` in a Vercel environment without a live key and deploy. Open `/order`, choose a beef share, add preferences, select **Review my order**, and select **Pay deposit**. Stripe collects the buyer’s name, email, full billing address, and U.S. shipping address before payment. Complete Stripe Checkout with `4242 4242 4242 4242`, a future expiration date, and any three-digit CVC. Verify the confirmation page and the payment in the Stripe sandbox.
 
 The Stripe line item shows preparation and timing. Detailed selections and special instructions appear near the payment button. In the Stripe sandbox, open a completed payment and look at **Description** for the line-by-line order summary. The full details are retained on the Checkout Session and are available to the optional ranch email webhook. Stripe collects the buyer’s contact and address details and links the Customer to the payment. This workflow only needs `STRIPE_TEST_SECRET_KEY`.
 
-The ranch email webhook is optional. Leave `STRIPE_TEST_WEBHOOK_SECRET` unset for a Stripe-only handoff.
+To accept real payments, set `STRIPE_LIVE_SECRET_KEY` in Vercel Production and redeploy. Use a live server key with access to create and retrieve Checkout Sessions. Confirm that the production order page opens a live Checkout Session. Remove the live key and redeploy to fall back to sandbox checkout if a test key is configured.
+
+The ranch email webhook is optional. To enable it for live payments, subscribe the live Stripe endpoint at `/api/stripe/webhook` to `checkout.session.completed`, set `STRIPE_LIVE_WEBHOOK_SECRET` in Production, and ensure contact email is configured. Leave `STRIPE_TEST_WEBHOOK_SECRET` unset for a Stripe-only handoff.

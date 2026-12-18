@@ -1,7 +1,7 @@
 import { groundProductOrder, minimumGroundProductPounds } from "@/lib/ranch/ground-beef";
 import { packages } from "@/lib/ranch/content";
 import { z } from "zod";
-import { stripeCheckout, stripeTestKey } from "@/lib/ranch/stripe";
+import { stripeCheckout, stripeConfig } from "@/lib/ranch/stripe";
 
 const checkoutDetails = z.object({
   message: z.string().trim().min(1).max(5000),
@@ -38,8 +38,8 @@ export async function POST(request: Request) {
     return failure("Please start checkout from the order page.", 403);
   }
 
-  const key = stripeTestKey();
-  if (!key) return failure("Checkout is temporarily unavailable. Please try again later.", 503);
+  const config = stripeConfig();
+  if (!config) return failure("Checkout is temporarily unavailable. Please try again later.", 503);
 
   const body = await request.json().catch(() => null);
   const result = checkoutSchema.safeParse(body);
@@ -123,9 +123,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await stripeCheckout("", key, params, order.requestId);
+    const response = await stripeCheckout("", config.key, params, order.requestId);
     const result = await response.json().catch(() => null);
-    if (response.ok && result?.livemode === false && typeof result.url === "string") {
+    if (response.ok && result?.livemode === config.livemode && typeof result.url === "string") {
       const url = URL.parse(result.url);
       if (url?.origin === "https://checkout.stripe.com") return Response.json({ url: url.href });
     }
